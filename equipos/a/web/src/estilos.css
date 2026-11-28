@@ -53,3 +53,14 @@ main { max-width: 60rem; margin: 0 auto; padding: 1.5rem clamp(1rem, 4vw, 2.5rem
 .aviso-exito { background: var(--menta); border-color: #2e7a4f; }
 .aviso-error { background: var(--durazno); border-color: #a1281e; }
 a { color: var(--primario); }
+
+/* Panel de administración: la pestaña elegida se marca con subrayado y negrita además del color. */
+.pestanas { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.pestanas button { font: inherit; padding: 0.45rem 0.9rem; border-radius: 999px; border: 2px solid var(--primario); background: #fff; color: var(--primario); cursor: pointer; }
+.pestanas button[aria-pressed='true'] { background: var(--primario); color: var(--primario-texto); font-weight: 700; text-decoration: underline; }
+.lista-cuentas { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+.cuenta { background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); padding: 0.75rem 1rem; overflow-wrap: anywhere; }
+.cuenta p { margin: 0 0 0.5rem; }
+.acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.resolucion textarea { font: inherit; padding: 0.6rem 0.75rem; border-radius: 10px; border: 2px solid #7a6f99; color: var(--texto); resize: vertical; }
+.resolucion textarea[aria-invalid='true'] { border: 2px dashed #a1281e; }

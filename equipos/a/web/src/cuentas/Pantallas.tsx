@@ -4,10 +4,10 @@ import { enviar, tokenDeEnlace, type Respuesta } from '../api';
 // Las reglas de RN-01/RN-02 se validan solo en M1, que responde un error por campo; así no se duplican.
 // En el navegador queda únicamente la confirmación de la contraseña, que el servidor no recibe.
 type Errores = Record<string, string>;
-type Aviso = { tipo: 'exito' | 'error'; texto: string } | null;
+export type Aviso = { tipo: 'exito' | 'error'; texto: string } | null;
 
 // El estado se anuncia también con texto («Error:», «Listo:»), no solo con color; el foco pasa al aviso.
-function Mensaje({ aviso }: { aviso: Aviso }) {
+export function Mensaje({ aviso }: { aviso: Aviso }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => ref.current?.focus(), [aviso]);
   if (!aviso) return null;

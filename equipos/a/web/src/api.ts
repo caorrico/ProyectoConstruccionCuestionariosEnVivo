@@ -25,6 +25,15 @@ export function tokenDeEnlace(busqueda: string): string | null {
   return token && /^[A-Za-z0-9_-]{43}$/.test(token) ? token : null;
 }
 
+export async function consultar<T = Record<string, unknown>>(ruta: string): Promise<Respuesta<T>> {
+  try {
+    const res = await fetch(ruta, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+    return interpretar<T>(res.status, await res.json().catch(() => null));
+  } catch {
+    return { ok: false, status: 0, datos: null, mensaje: 'No hay conexión con el servidor', errores: {} };
+  }
+}
+
 export async function enviar<T = Record<string, unknown>>(ruta: string, cuerpo: unknown): Promise<Respuesta<T>> {
   const csrf = leerCookie('cv_csrf', document.cookie);
   try {

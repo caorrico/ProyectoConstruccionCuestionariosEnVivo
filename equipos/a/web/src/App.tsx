@@ -1,4 +1,5 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
+import { PanelAdministracion } from './cuentas/Administracion';
 import { PaginaCuentas } from './cuentas/Pantallas';
 import { resolverRuta, RUTA_INICIAL, type Ruta } from './rutas';
 
@@ -47,7 +48,9 @@ export function App() {
         </nav>
       </header>
       <main id="contenido" tabIndex={-1}>
-        {ruta.seccion === 'cuentas' ? (
+        {ruta.seccion === 'cuentas' && ruta.pagina === 'administracion' ? (
+          <PanelAdministracion />
+        ) : ruta.seccion === 'cuentas' ? (
           <PaginaCuentas key={ruta.pagina} pagina={ruta.pagina} />
         ) : (
           <section className="tarjeta tarjeta-menta" aria-labelledby="titulo">
