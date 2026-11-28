@@ -1,0 +1,63 @@
+import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
+import { resolverRuta, RUTA_INICIAL, type Ruta } from './rutas';
+
+function rutaActual(): Ruta {
+  const ruta = resolverRuta(window.location.pathname);
+  if (ruta) return ruta;
+  window.history.replaceState(null, '', RUTA_INICIAL);
+  return resolverRuta(RUTA_INICIAL)!;
+}
+
+export function navegar(destino: string) {
+  window.history.pushState(null, '', destino);
+  window.dispatchEvent(new PopStateEvent('popstate'));
+}
+
+function Enlace({ a, actual, children }: { a: string; actual: boolean; children: ReactNode }) {
+  const alPulsar = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    navegar(a);
+  };
+  return (
+    <a href={a} onClick={alPulsar} aria-current={actual ? 'page' : undefined}>
+      {children}
+    </a>
+  );
+}
+
+export function App() {
+  const [ruta, setRuta] = useState(rutaActual);
+
+  useEffect(() => {
+    const alCambiar = () => setRuta(rutaActual());
+    window.addEventListener('popstate', alCambiar);
+    return () => window.removeEventListener('popstate', alCambiar);
+  }, []);
+
+  return (
+    <>
+      <a className="saltar" href="#contenido">Saltar al contenido</a>
+      <header className="cabecera">
+        <span className="marca">Cuestionarios en Vivo</span>
+        <nav aria-label="Secciones">
+          <Enlace a="/cuentas/ingresar" actual={ruta.seccion === 'cuentas'}>Cuentas</Enlace>
+          <Enlace a="/cuestionarios" actual={ruta.seccion === 'cuestionarios'}>Mis cuestionarios</Enlace>
+        </nav>
+      </header>
+      <main id="contenido" tabIndex={-1}>
+        {ruta.seccion === 'cuentas' ? (
+          <section className="tarjeta tarjeta-lavanda" aria-labelledby="titulo">
+            <h1 id="titulo">Cuentas y acceso</h1>
+            <p>Aquí podrás registrarte con tu correo @espe.edu.ec, verificarlo e iniciar sesión.</p>
+          </section>
+        ) : (
+          <section className="tarjeta tarjeta-menta" aria-labelledby="titulo">
+            <h1 id="titulo">Mis cuestionarios</h1>
+            <p>Aquí podrás crear, importar y publicar tus cuestionarios.</p>
+          </section>
+        )}
+      </main>
+    </>
+  );
+}

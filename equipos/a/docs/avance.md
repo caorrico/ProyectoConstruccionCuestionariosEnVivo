@@ -45,3 +45,7 @@ Requisitos: RF-01, RF-02, RF-03, RF-04, RN-01, RN-02, RN-03, RN-05.
 
 - Configurar en B el mismo `SERVICE_TOKEN` que en M1 (mínimo 32 caracteres); con un valor vacío o corto A responde 401 a todo `/internal/v1`.
 - Sesiones invalidadas: tras restablecer la contraseña la cuenta sigue `ACTIVA`, de modo que un JWT anterior seguiría valiendo en B hasta su `exp` (15 min). Si se quiere cerrar ese margen, proponemos para una v1.1 del contrato que B envíe el claim `sv` (p. ej. `?session_version=N`) y A responda 401 cuando no coincida. No se cambió el contrato v1.
+
+## Corte A3 — editor y frontend (rama `equipo-a/a3`)
+
+- [x] build(a): frontend React con Vite — `equipos/a/web` (React 19, Vite 8, TypeScript) en el puerto 3100. Una sola aplicación atiende `/cuentas/*` y `/cuestionarios/*` (`src/rutas.ts`; cualquier otra ruta redirige a `/cuentas/ingresar`) y reenvía `/api/v1/auth` y `/api/v1/accounts` a M1 y `/api/v1/quizzes` a M2 (`M1_URL`, `M2_URL`) para que las cookies queden en el mismo origen. Estilos pastel con la paleta de la especificación, foco visible, enlace para saltar al contenido, ancho mínimo de 360 px y página actual marcada también con subrayado. Servicio `web` agregado a `compose.yml` (`127.0.0.1:3100`). Verificado: `npm run build` (tsc + vite) y `npm test` (3 pasan, con `node --test` sobre TypeScript; requiere Node ≥ 22.18). No se probó la imagen Docker ni el servidor `vite preview` con peticiones reales.

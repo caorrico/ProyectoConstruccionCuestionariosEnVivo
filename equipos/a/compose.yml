@@ -46,5 +46,15 @@ services:
     environment:
       SERVICE_NAME: m2
       DATABASE_URL: postgres://m2:${m2_PASSWORD}@postgres:5432/m2
+  web:
+    build: ./web
+    # Sirve /cuentas y /cuestionarios y reenvía /api/v1 a M1 y M2 en el mismo origen.
+    environment:
+      M1_URL: http://m1:3000
+      M2_URL: http://m2:3000
+    ports: ["127.0.0.1:3100:3100"]
+    depends_on:
+      m1: {condition: service_started}
+      m2: {condition: service_started}
 volumes:
   a-postgres:
