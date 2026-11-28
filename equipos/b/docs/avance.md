@@ -52,3 +52,7 @@ Se verificaron compilación y 6 pruebas unitarias, y 5 pruebas de integración c
 ## Revisión e integración de identidad
 
 La revisión sobre main 0e7b0f6 confirmó M1 real con JWKS y acceso interno; M2 aún no implementa catálogo ni snapshot. Se agregó configuración explícita y una ruta de lectura de sesión docente en M3, además de una prueba con M1 real y base temporal. `npm run check` pasó 7 pruebas; la integración con login, firma, estado y rol efectivo pasó tras ampliar el tiempo de arranque por lentitud local. Todavía no hay rutas de juego ni frontend. Véase `docs/estado-general.md` para pasos manuales y estimación; el contrato v1 no permite invalidar anticipadamente el JWT tras cambiar la contraseña sin acuerdo con A.
+
+## B2 — consumo de snapshot del proveedor
+
+Se preparó `fetchOwnedSnapshot` para consultar el snapshot publicado con credencial entre servicios y el UUID del docente verificado, validarlo y entregarlo internamente a la creación de sala. No expone el snapshot ni claves en la respuesta de creación. El proveedor debe implementar el contrato v1; el endpoint real de A no estaba disponible al momento de la prueba. Falta conectar este flujo a una ruta autenticada, controles CSRF y límites de peticiones; los módulos aún no permiten una partida manual completa.
