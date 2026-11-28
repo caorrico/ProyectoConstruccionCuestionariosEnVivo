@@ -1,4 +1,5 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
+import { PaginaCuentas } from './cuentas/Pantallas';
 import { resolverRuta, RUTA_INICIAL, type Ruta } from './rutas';
 
 function rutaActual(): Ruta {
@@ -47,10 +48,7 @@ export function App() {
       </header>
       <main id="contenido" tabIndex={-1}>
         {ruta.seccion === 'cuentas' ? (
-          <section className="tarjeta tarjeta-lavanda" aria-labelledby="titulo">
-            <h1 id="titulo">Cuentas y acceso</h1>
-            <p>Aquí podrás registrarte con tu correo @espe.edu.ec, verificarlo e iniciar sesión.</p>
-          </section>
+          <PaginaCuentas key={ruta.pagina} pagina={ruta.pagina} />
         ) : (
           <section className="tarjeta tarjeta-menta" aria-labelledby="titulo">
             <h1 id="titulo">Mis cuestionarios</h1>
