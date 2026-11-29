@@ -32,7 +32,7 @@ function Resolucion({ cuenta, accion, alTerminar }: { cuenta: Cuenta; accion: Ac
           {error && <span id={`${idMotivo}-error`} className="error-campo">{error}</span>}
         </div>
       )}
-      <button className="boton" disabled={enviando} autoFocus={!pideMotivo}>{enviando ? 'Guardando…' : `Confirmar: ${texto}`}</button>{' '}
+      <button type="submit" className="boton" disabled={enviando} autoFocus={!pideMotivo}>{enviando ? 'Guardando…' : `Confirmar: ${texto}`}</button>{' '}
       <button type="button" className="boton boton-secundario" onClick={() => alTerminar(null, false)}>Cancelar</button>
     </form>
   );

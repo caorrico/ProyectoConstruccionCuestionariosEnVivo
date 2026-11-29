@@ -84,7 +84,7 @@ function Registro() {
         <Campo {...f.campo('correo')} etiqueta="Correo institucional" tipo="email" ayuda="Debe terminar en @espe.edu.ec" auto="email" />
         <Campo {...f.campo('contrasena')} etiqueta="Contraseña" tipo="password" ayuda="Mínimo 8 caracteres, con una mayúscula y un número" auto="new-password" />
         <Campo {...f.campo('confirmacion')} etiqueta="Repite la contraseña" tipo="password" auto="new-password" />
-        <button className="boton" disabled={f.enviando}>{f.enviando ? 'Registrando…' : 'Registrarme'}</button>
+        <button type="submit" className="boton" disabled={f.enviando}>{f.enviando ? 'Registrando…' : 'Registrarme'}</button>
       </form>
       <p>¿Ya tienes cuenta? <a href="/cuentas/ingresar">Inicia sesión</a></p>
     </Tarjeta>
@@ -121,7 +121,7 @@ function Verificacion() {
       <form onSubmit={reenviar} noValidate>
         <h2>¿Necesitas otro enlace?</h2>
         <Campo {...f.campo('correo')} etiqueta="Correo institucional" tipo="email" auto="email" />
-        <button className="boton boton-secundario" disabled={f.enviando}>Reenviar enlace</button>
+        <button type="submit" className="boton boton-secundario" disabled={f.enviando}>Reenviar enlace</button>
       </form>
     </Tarjeta>
   );
@@ -142,7 +142,7 @@ function Ingreso() {
       <form onSubmit={alEnviar} noValidate>
         <Campo {...f.campo('correo')} etiqueta="Correo institucional" tipo="email" auto="username" />
         <Campo {...f.campo('contrasena')} etiqueta="Contraseña" tipo="password" auto="current-password" />
-        <button className="boton" disabled={f.enviando}>{f.enviando ? 'Ingresando…' : 'Ingresar'}</button>
+        <button type="submit" className="boton" disabled={f.enviando}>{f.enviando ? 'Ingresando…' : 'Ingresar'}</button>
       </form>
       <p>¿Aún no tienes cuenta? <a href="/cuentas/registro">Regístrate</a></p>
     </Tarjeta>
