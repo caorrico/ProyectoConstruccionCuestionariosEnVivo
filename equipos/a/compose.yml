@@ -46,6 +46,11 @@ services:
     environment:
       SERVICE_NAME: m2
       DATABASE_URL: postgres://m2:${m2_PASSWORD}@postgres:5432/m2
+      # M2 valida el JWT con el JWKS de M1 y confirma la cuenta en /internal/v1 con el token de servicio.
+      M1_URL: http://m1:3000
+      SERVICE_TOKEN: ${SERVICE_TOKEN:-}
+      JWT_ISSUER: ${JWT_ISSUER:-http://localhost:3001}
+      JWT_AUDIENCE: cuestionarios-a
   web:
     build: ./web
     # Sirve /cuentas y /cuestionarios y reenvía /api/v1 a M1 y M2 en el mismo origen.

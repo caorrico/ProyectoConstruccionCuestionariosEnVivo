@@ -1,0 +1,81 @@
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const { generateKeyPairSync, randomUUID } = require('node:crypto');
+const { buildApp } = require('../dist/app');
+const { FirmadorJwt } = require('../dist/cuentas/jwt');
+const { IdentidadM1 } = require('../dist/cuestionarios/identidad');
+
+// M1 simulado con fetch (JWKS + consulta interna) y un pool en memoria que imita las sentencias de M2.
+const id = n => `00000000-0000-4000-8000-00000000000${n}`;
+const firmador = new FirmadorJwt(generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey, 'http://m1', ['cuestionarios-a'], 900);
+const cuentas = { [id(1)]: ['ACTIVA', 'DOCENTE'], [id(2)]: ['ACTIVA', 'DOCENTE'], [id(3)]: ['SUSPENDIDA', 'DOCENTE'], [id(4)]: ['ACTIVA', 'ADMINISTRADOR'] };
+let m1Caido = false;
+async function http(url, init) {
+  if (m1Caido) throw new Error('ECONNREFUSED');
+  if (url.endsWith('/api/v1/auth/jwks')) return Response.json(firmador.jwks());
+  assert.equal(init.headers.authorization, 'Bearer token-de-servicio');
+  const [status, rol] = cuentas[url.split('/').at(-2)] ?? [];
+  return status ? Response.json({ status, roles: [rol] }) : new Response(null, { status: 404 });
+}
+const quizzes = [];
+async function query(sql, p = []) {
+  const propio = quizzes.find(q => q.id === p[0] && q.propietario_id === p[1]);
+  if (sql.startsWith('INSERT')) {
+    quizzes.push({ id: randomUUID(), propietario_id: p[0], titulo: p[1], estado: 'BORRADOR', actualizado_en: new Date() });
+    return { rows: quizzes.slice(-1) };
+  }
+  if (sql.includes('($2::text IS NULL')) return { rows: quizzes.filter(q => q.propietario_id === p[0] && (!p[1] || q.estado === p[1])) };
+  if (sql.startsWith('SELECT id, titulo')) return { rows: propio ? [propio] : [] };
+  const borrado = propio?.estado === 'BORRADOR'; // sentencia WITH ... DELETE
+  if (borrado) quizzes.splice(quizzes.indexOf(propio), 1);
+  return { rows: propio ? [{ borrado }] : [] };
+}
+let app, base;
+before(async () => {
+  const identidad = new IdentidadM1('http://m1', 'token-de-servicio', 'http://m1', ['cuestionarios-a'], http);
+  app = await buildApp('m2', { query, connect: async () => ({ query, release() {} }) }, { enviar: async () => {} }, undefined, identidad);
+  await app.listen(0, '127.0.0.1');
+  base = `http://127.0.0.1:${app.getHttpServer().address().port}`;
+});
+after(() => app.close());
+
+const sesion = n => ({ cookie: `cv_acceso=${firmador.firmar({ sub: id(n), roles: [cuentas[id(n)][1]], sv: 1 })}; cv_csrf=abc`, 'x-csrf-token': 'abc' });
+const pedir = (metodo, ruta, headers, body) => fetch(`${base}/api/v1/quizzes${ruta}`,
+  { method: metodo, headers: { 'content-type': 'application/json', ...headers }, body: body && JSON.stringify(body) });
+
+test('RF-04: solo un docente con cuenta ACTIVA y CSRF gestiona cuestionarios; si M1 no responde, 503', async () => {
+  assert.equal((await pedir('GET', '', {})).status, 401);
+  assert.equal((await pedir('GET', '', { cookie: 'cv_acceso=a.b.c' })).status, 401, 'firma inválida');
+  assert.equal((await pedir('POST', '', { ...sesion(1), 'x-csrf-token': 'otro' }, { title: 'X' })).status, 403);
+  assert.equal((await pedir('GET', '', sesion(3))).status, 401, 'cuenta suspendida');
+  assert.equal((await pedir('GET', '', sesion(4))).status, 403, 'administrador');
+  m1Caido = true;
+  assert.equal((await pedir('GET', '', sesion(1))).status, 503);
+  m1Caido = false;
+  assert.equal(quizzes.length, 0);
+});
+
+test('RF-04: crear, ver, listar y eliminar borradores propios; los ajenos responden 404', async () => {
+  const creado = await (await pedir('POST', '', sesion(1), { title: '  Ciencias  ' })).json();
+  assert.deepEqual([creado.title, creado.status], ['Ciencias', 'BORRADOR']);
+  const ruta = `/${creado.quiz_id}`;
+  assert.deepEqual(await (await pedir('GET', ruta, sesion(1))).json(), creado);
+  assert.deepEqual((await (await pedir('GET', '?status=BORRADOR', sesion(1))).json()).items, [creado]);
+  assert.deepEqual((await (await pedir('GET', '?status=PUBLICADO', sesion(1))).json()).items, []);
+  assert.deepEqual((await (await pedir('GET', '', sesion(2))).json()).items, []);
+  assert.equal((await pedir('GET', ruta, sesion(2))).status, 404, 'GET ajeno');
+  assert.equal((await pedir('DELETE', ruta, sesion(2))).status, 404, 'DELETE ajeno');
+  quizzes[0].estado = 'PUBLICADO';
+  assert.equal((await pedir('DELETE', ruta, sesion(1))).status, 409);
+  quizzes[0].estado = 'BORRADOR';
+  assert.equal((await pedir('DELETE', ruta, sesion(1))).status, 204);
+  assert.equal(quizzes.length, 0);
+});
+
+test('RF-04: título obligatorio, estado válido e identificadores UUID', async () => {
+  const res = await pedir('POST', '', sesion(1), { title: '   ' });
+  assert.deepEqual([res.status, (await res.json()).errors], [400, { title: 'Escribe un título' }]);
+  assert.equal((await pedir('POST', '', sesion(1), { title: 'x'.repeat(121) })).status, 400);
+  assert.equal((await pedir('GET', '?status=OTRO', sesion(1))).status, 400);
+  assert.equal((await pedir('GET', '/no-es-uuid', sesion(1))).status, 404);
+});

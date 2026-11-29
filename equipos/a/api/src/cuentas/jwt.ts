@@ -8,6 +8,25 @@ export type ClaimsAcceso = { sub: string; roles: string[]; sv: number };
 
 const b64 = (valor: unknown) => Buffer.from(JSON.stringify(valor)).toString('base64url');
 
+// Comprueba firma, kid, emisor, audiencia y vencimiento; cualquier fallo devuelve null.
+// M2 la usa con las llaves públicas que M1 publica en el JWKS.
+export function verificarJwt(token: string, llaves: Map<string, KeyObject>, emisor: string, audiencia: string[], ahora = Date.now()): ClaimsAcceso | null {
+  const [cabecera, cuerpo, firma, sobra] = token.split('.');
+  if (!firma || sobra !== undefined) return null;
+  try {
+    const { alg, kid } = JSON.parse(Buffer.from(cabecera, 'base64url').toString());
+    const publica = llaves.get(kid);
+    if (alg !== 'RS256' || !publica) return null;
+    if (!verify('RSA-SHA256', Buffer.from(`${cabecera}.${cuerpo}`), publica, Buffer.from(firma, 'base64url'))) return null;
+    const c = JSON.parse(Buffer.from(cuerpo, 'base64url').toString());
+    if (c.iss !== emisor || ![c.aud].flat().some(a => audiencia.includes(a))) return null;
+    if (typeof c.exp !== 'number' || c.exp * 1000 <= ahora || typeof c.sub !== 'string') return null;
+    return { sub: c.sub, roles: c.roles, sv: c.sv };
+  } catch {
+    return null; // base64 o JSON mal formados
+  }
+}
+
 export class FirmadorJwt {
   readonly jwk: Record<string, string>;
   private readonly publica: KeyObject;
@@ -33,21 +52,8 @@ export class FirmadorJwt {
     return `${cuerpo}.${sign('RSA-SHA256', Buffer.from(cuerpo), this.llave).toString('base64url')}`;
   }
 
-  // Comprueba firma, kid, emisor, audiencia y vencimiento; cualquier fallo devuelve null.
   verificar(token: string, ahora = Date.now()): ClaimsAcceso | null {
-    const [cabecera, cuerpo, firma, sobra] = token.split('.');
-    if (!firma || sobra !== undefined) return null;
-    try {
-      const { alg, kid } = JSON.parse(Buffer.from(cabecera, 'base64url').toString());
-      if (alg !== 'RS256' || kid !== this.jwk.kid) return null;
-      if (!verify('RSA-SHA256', Buffer.from(`${cabecera}.${cuerpo}`), this.publica, Buffer.from(firma, 'base64url'))) return null;
-      const c = JSON.parse(Buffer.from(cuerpo, 'base64url').toString());
-      if (c.iss !== this.emisor || ![c.aud].flat().some(a => this.audiencia.includes(a))) return null;
-      if (typeof c.exp !== 'number' || c.exp * 1000 <= ahora || typeof c.sub !== 'string') return null;
-      return { sub: c.sub, roles: c.roles, sv: c.sv };
-    } catch {
-      return null; // base64 o JSON mal formados
-    }
+    return verificarJwt(token, new Map([[this.jwk.kid, this.publica]]), this.emisor, this.audiencia, ahora);
   }
 
   jwks = () => ({ keys: [this.jwk] });
