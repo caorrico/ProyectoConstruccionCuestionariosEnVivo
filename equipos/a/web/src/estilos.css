@@ -1,0 +1,66 @@
+:root {
+  --fondo: #fff9f2; --lavanda: #e9ddfc; --menta: #d6f1e2; --celeste: #dceeff; --durazno: #ffe2d4;
+  --texto: #24304a; --primario: #5940a0; --primario-texto: #fff; --borde: #c9bfe0; --radio: 14px;
+  color-scheme: light;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--fondo);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-width: 360px; }
+:focus-visible { outline: 3px solid var(--primario); outline-offset: 3px; }
+
+.saltar {
+  position: absolute; left: 1rem; top: -3rem; padding: 0.5rem 1rem;
+  background: var(--primario); color: var(--primario-texto); border-radius: var(--radio);
+}
+.saltar:focus { top: 1rem; }
+
+.cabecera {
+  display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; justify-content: space-between;
+  padding: 1rem clamp(1rem, 4vw, 2.5rem); background: var(--celeste);
+}
+.marca { font-weight: 700; font-size: 1.15rem; }
+
+nav { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+nav a {
+  padding: 0.45rem 0.9rem; border-radius: 999px; border: 2px solid transparent;
+  color: var(--texto); text-decoration: none;
+}
+/* La página actual se distingue por subrayado y borde, no solo por color. */
+nav a[aria-current='page'] { border-color: var(--primario); text-decoration: underline; font-weight: 600; }
+
+main { max-width: 60rem; margin: 0 auto; padding: 1.5rem clamp(1rem, 4vw, 2.5rem); }
+
+.tarjeta { padding: 1.25rem 1.5rem; border-radius: var(--radio); border: 1px solid var(--borde); }
+.tarjeta-lavanda { background: var(--lavanda); }
+.tarjeta-menta { background: var(--menta); }
+
+/* Formularios de cuentas: el campo inválido cambia de borde a discontinuo y su error lleva "⚠". */
+.formulario { max-width: 32rem; margin: 0 auto; }
+.campo { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 1rem; }
+.campo label { font-weight: 600; }
+.campo input { font: inherit; padding: 0.6rem 0.75rem; border-radius: 10px; border: 2px solid #7a6f99; background: #fff; color: var(--texto); }
+.campo input[aria-invalid='true'] { border: 2px dashed #a1281e; }
+.error-campo { color: #a1281e; font-weight: 600; }
+.error-campo::before { content: '⚠ '; }
+.boton { font: inherit; font-weight: 600; padding: 0.6rem 1.4rem; border-radius: 999px; border: 2px solid var(--primario); background: var(--primario); color: var(--primario-texto); cursor: pointer; }
+.boton:disabled { opacity: 0.65; cursor: progress; }
+.boton-secundario { background: #fff; color: var(--primario); }
+.aviso { padding: 0.75rem 1rem; border-radius: 10px; margin-bottom: 1rem; border: 2px solid; }
+.aviso-exito { background: var(--menta); border-color: #2e7a4f; }
+.aviso-error { background: var(--durazno); border-color: #a1281e; }
+a { color: var(--primario); }
+
+/* Panel de administración: la pestaña elegida se marca con subrayado y negrita además del color. */
+.pestanas { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.pestanas button { font: inherit; padding: 0.45rem 0.9rem; border-radius: 999px; border: 2px solid var(--primario); background: #fff; color: var(--primario); cursor: pointer; }
+.pestanas button[aria-pressed='true'] { background: var(--primario); color: var(--primario-texto); font-weight: 700; text-decoration: underline; }
+.lista-cuentas { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+.cuenta { background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); padding: 0.75rem 1rem; overflow-wrap: anywhere; }
+.cuenta p { margin: 0 0 0.5rem; }
+.acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.resolucion textarea { font: inherit; padding: 0.6rem 0.75rem; border-radius: 10px; border: 2px solid #7a6f99; color: var(--texto); resize: vertical; }
+.resolucion textarea[aria-invalid='true'] { border: 2px dashed #a1281e; }

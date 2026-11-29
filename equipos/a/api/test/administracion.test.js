@@ -11,6 +11,10 @@ async function query(sql, p = []) {
   const c = porId(p[0]);
   if (sql.includes('LEFT JOIN usuario_roles')) return { rows: cuentas.filter(x => x.correo === p[0]) };
   if (sql.includes('AS admin')) return { rows: c ? [{ ...c, admin: c.roles.includes('ADMINISTRADOR') }] : [] };
+  if (sql.includes('ORDER BY u.creado_en')) {
+    const filas = cuentas.filter(x => x.estado === p[0] && x.roles.includes('DOCENTE'));
+    return { rows: filas.map(x => ({ ...x, nombres: 'Ana', apellidos: 'Pérez', creado_en: new Date('2026-11-01T10:00:00Z') })) };
+  }
   const [, desde, hacia, accion, cierra, actor, motivo] = p;
   if (!sql.startsWith('WITH actual AS') || !c?.roles.includes('DOCENTE')) return { rows: [] };
   const fila = { estado: c.estado, correo: c.correo, nombres: 'Ana', cambiado: c.estado === desde };
@@ -78,4 +82,19 @@ test('RN-03: no se resuelven cuentas sin verificar, transiciones inválidas ni a
     assert.equal((await resolver(admin, n, accion, { motivo: 'x' })).status, 404);
   }
   assert.equal(auditoria.length, 3);
+});
+
+test('RF-02: el panel lista cuentas docentes verificadas por estado, solo para administradores', async () => {
+  const get = (s, q = '') => fetch(`${base}/api/v1/accounts${q}`, { headers: { cookie: s.cookie } });
+  assert.equal((await get({ cookie: '' })).status, 401);
+  assert.equal((await get(await sesion(3))).status, 403);
+  const admin = await sesion(1);
+  const activas = await (await get(admin, '?status=ACTIVA')).json();
+  assert.deepEqual(activas.items.map(i => i.user_id).sort(), [id(2), id(3)], 'el administrador no aparece');
+  assert.deepEqual(Object.keys(activas.items[0]), ['user_id', 'nombres', 'apellidos', 'correo', 'status', 'created_at']);
+  assert.equal(activas.items[0].created_at, '2026-11-01T10:00:00.000Z');
+  assert.deepEqual(await (await get(admin)).json(), { items: [] }, 'por defecto lista PENDIENTE');
+  for (const q of ['?status=SIN_VERIFICAR', '?status=OTRO', '?status=ACTIVA&status=PENDIENTE']) {
+    assert.equal((await get(admin, q)).status, 400, q);
+  }
 });
