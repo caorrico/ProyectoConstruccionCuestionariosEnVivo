@@ -10,9 +10,9 @@ export const COOKIE_ACCESO = 'cv_acceso';
 export const COOKIE_CSRF = 'cv_csrf';
 export type SolicitudAutenticada = Request & { actorId?: string };
 
-const leerCookies = (cabecera = ''): Record<string, string> =>
+export const leerCookies = (cabecera = ''): Record<string, string> =>
   Object.fromEntries(cabecera.split(';').map(p => p.trim().split(/=(.*)/s, 2)).filter(([k, v]) => k && v !== undefined));
-const iguales = (a = '', b = '', x = Buffer.from(a), y = Buffer.from(b)) =>
+export const iguales =(a = '', b = '', x = Buffer.from(a), y = Buffer.from(b)) =>
   x.length > 0 && x.length === y.length && timingSafeEqual(x, y);
 
 // RF-02: solo un ADMINISTRADOR con sesión vigente gestiona cuentas. La firma no basta: se confirma en la

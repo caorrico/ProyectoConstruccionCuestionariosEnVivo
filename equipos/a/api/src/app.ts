@@ -13,6 +13,8 @@ import { NestFactory } from '@nestjs/core';
 import type { Pool } from 'pg';
 import { CorreoModule, Mailer, mailerDesdeEntorno } from './correo';
 import { CuentasModule } from './cuentas/cuentas.module';
+import { CuestionariosModule } from './cuestionarios/cuestionarios.module';
+import { IdentidadM1, identidadDesdeEntorno } from './cuestionarios/identidad';
 import { DatabaseModule, PG_POOL } from './database';
 import { Reloj, RelojModule, relojSistema } from './reloj';
 
@@ -51,6 +53,7 @@ export async function buildApp(
   pool: Pick<Pool, 'query' | 'connect'>,
   mailer: Mailer = mailerDesdeEntorno(),
   reloj: Reloj = relojSistema,
+  identidad?: IdentidadM1,
 ): Promise<INestApplication> {
   const app = await NestFactory.create(
     {
@@ -59,7 +62,7 @@ export async function buildApp(
         DatabaseModule.forPool(pool),
         CorreoModule.forMailer(mailer),
         RelojModule.forReloj(reloj),
-        ...(service === 'm1' ? [CuentasModule] : []),
+        service === 'm1' ? CuentasModule : CuestionariosModule.forIdentidad(identidad ?? identidadDesdeEntorno()),
       ],
       controllers: [HealthController],
       providers: [{ provide: SERVICE_NAME, useValue: service }],
