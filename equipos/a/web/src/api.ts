@@ -34,11 +34,11 @@ export async function consultar<T = Record<string, unknown>>(ruta: string): Prom
   }
 }
 
-export async function enviar<T = Record<string, unknown>>(ruta: string, cuerpo: unknown): Promise<Respuesta<T>> {
+export async function enviar<T = Record<string, unknown>>(ruta: string, cuerpo: unknown, metodo: 'POST' | 'PUT' = 'POST'): Promise<Respuesta<T>> {
   const csrf = leerCookie('cv_csrf', document.cookie);
   try {
     const res = await fetch(ruta, {
-      method: 'POST',
+      method: metodo,
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', ...(csrf ? { 'X-CSRF-Token': csrf } : {}) },
       body: JSON.stringify(cuerpo),
