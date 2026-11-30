@@ -18,7 +18,17 @@ async function http(url, init) {
   return status ? Response.json({ status, roles: [rol] }) : new Response(null, { status: 404 });
 }
 const quizzes = [];
+const preguntas = new Map(); // cuestionario_id → filas de preguntas
+// Cliente de la transacción de PUT: imita SELECT ... FOR UPDATE, UPDATE, DELETE e INSERT desde jsonb.
+async function enTransaccion(sql, p = []) {
+  if (sql.includes('FOR UPDATE')) return { rows: quizzes.filter(q => q.id === p[0] && q.propietario_id === p[1]) };
+  if (sql.startsWith('UPDATE')) quizzes.find(q => q.id === p[0]).titulo = p[1];
+  if (sql.startsWith('INSERT')) preguntas.set(p[0], JSON.parse(p[1]).map(q => ({ tipo: q.type, enunciado: q.prompt,
+    tiempo_segundos: q.time_limit_seconds, datos: q.data, respuesta_correcta: q.correct_answer })));
+  return { rows: [] };
+}
 async function query(sql, p = []) {
+  if (sql.startsWith('SELECT tipo')) return { rows: preguntas.get(p[0]) ?? [] };
   const propio = quizzes.find(q => q.id === p[0] && q.propietario_id === p[1]);
   if (sql.startsWith('INSERT')) {
     quizzes.push({ id: randomUUID(), propietario_id: p[0], titulo: p[1], estado: 'BORRADOR', actualizado_en: new Date() });
@@ -33,7 +43,7 @@ async function query(sql, p = []) {
 let app, base;
 before(async () => {
   const identidad = new IdentidadM1('http://m1', 'token-de-servicio', 'http://m1', ['cuestionarios-a'], http);
-  app = await buildApp('m2', { query, connect: async () => ({ query, release() {} }) }, { enviar: async () => {} }, undefined, identidad);
+  app = await buildApp('m2', { query, connect: async () => ({ query: enTransaccion, release() {} }) }, { enviar: async () => {} }, undefined, identidad);
   await app.listen(0, '127.0.0.1');
   base = `http://127.0.0.1:${app.getHttpServer().address().port}`;
 });
@@ -59,7 +69,8 @@ test('RF-04: crear, ver, listar y eliminar borradores propios; los ajenos respon
   const creado = await (await pedir('POST', '', sesion(1), { title: '  Ciencias  ' })).json();
   assert.deepEqual([creado.title, creado.status], ['Ciencias', 'BORRADOR']);
   const ruta = `/${creado.quiz_id}`;
-  assert.deepEqual(await (await pedir('GET', ruta, sesion(1))).json(), creado);
+  const detalle = await (await pedir('GET', ruta, sesion(1))).json();
+  assert.deepEqual([detalle.quiz_id, detalle.questions, detalle.validation.valid], [creado.quiz_id, [], false]);
   assert.deepEqual((await (await pedir('GET', '?status=BORRADOR', sesion(1))).json()).items, [creado]);
   assert.deepEqual((await (await pedir('GET', '?status=PUBLICADO', sesion(1))).json()).items, []);
   assert.deepEqual((await (await pedir('GET', '', sesion(2))).json()).items, []);
@@ -78,4 +89,22 @@ test('RF-04: título obligatorio, estado válido e identificadores UUID', async 
   assert.equal((await pedir('POST', '', sesion(1), { title: 'x'.repeat(121) })).status, 400);
   assert.equal((await pedir('GET', '?status=OTRO', sesion(1))).status, 400);
   assert.equal((await pedir('GET', '/no-es-uuid', sesion(1))).status, 404);
+});
+
+test('RF-04/RF-06: PUT guarda borradores incompletos, devuelve errores por pregunta y rechaza lo que no cabe', async () => {
+  const { quiz_id } = await (await pedir('POST', '', sesion(1), { title: 'Historia' })).json();
+  const vf = { type: 'TRUE_FALSE', prompt: '¿Quito es la capital?', time_limit_seconds: 20, data: {}, correct_answer: { value: true } };
+  const incompleta = { type: 'SINGLE_CHOICE', prompt: '', time_limit_seconds: 30, data: { options: [] }, correct_answer: {} };
+  const res = await pedir('PUT', `/${quiz_id}`, sesion(1), { title: 'Historia 1', questions: [vf, incompleta] });
+  const cuerpo = await res.json();
+  assert.equal(res.status, 200);
+  assert.deepEqual([cuerpo.title, cuerpo.questions[0]], ['Historia 1', vf]);
+  assert.deepEqual(cuerpo.validation.questions.map(q => q.order), [2], 'solo la segunda tiene errores');
+  assert.ok(cuerpo.validation.questions[0].errors.prompt);
+  const mala = await pedir('PUT', `/${quiz_id}`, sesion(1), { title: 'H', questions: [{ ...vf, time_limit_seconds: 200 }] });
+  assert.deepEqual([mala.status, Object.keys((await mala.json()).errors)], [400, ['questions.1']]);
+  assert.equal((await pedir('PUT', `/${quiz_id}`, sesion(1), { title: 'H', questions: Array(51).fill(vf) })).status, 400);
+  assert.equal((await pedir('PUT', `/${quiz_id}`, sesion(2), { title: 'H', questions: [] })).status, 404, 'ajeno');
+  quizzes.find(q => q.id === quiz_id).estado = 'PUBLICADO';
+  assert.equal((await pedir('PUT', `/${quiz_id}`, sesion(1), { title: 'H', questions: [] })).status, 409);
 });
