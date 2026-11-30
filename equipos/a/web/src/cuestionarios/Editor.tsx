@@ -1,7 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { consultar, enviar } from '../api';
 import { Mensaje, type Aviso } from '../cuentas/Pantallas';
-import { agregarOpcion, LIMITE_OPCIONES, NOMBRES, nuevaPregunta, paraGuardar, quitarFila, type Lista, type Pregunta, type Tipo } from './modelo';
+import { navegar } from '../rutas';
+import { agregarOpcion, ESTADOS, LIMITE_OPCIONES, motivoSinPublicar, NOMBRES, nuevaPregunta, paraGuardar, quitarFila } from './modelo';
+import type { Lista, Pregunta, Tipo } from './modelo';
 
 type Validacion = { valid: boolean; errors: Record<string, string>; questions: { order: number; errors: Record<string, string> }[] };
 type Detalle = { quiz_id: string; title: string; status: string; questions: Pregunta[]; validation: Validacion };
@@ -83,19 +85,22 @@ export function EditorCuestionario({ id }: { id: string }) {
   const [d, setD] = useState<Detalle | null>(null);
   const [aviso, setAviso] = useState<Aviso>(null);
   const [guardando, setGuardando] = useState(false);
+  const [sinGuardar, setSinGuardar] = useState(false);
+  const cargar = () => consultar<Detalle>(`/api/v1/quizzes/${id}`).then(r => (r.datos ? setD(r.datos) : setAviso({ tipo: 'error', texto: r.mensaje })));
   useEffect(() => {
-    void consultar<Detalle>(`/api/v1/quizzes/${id}`).then(r => (r.datos ? setD(r.datos) : setAviso({ tipo: 'error', texto: r.mensaje })));
+    void cargar();
   }, [id]);
   if (!d) return <section className="tarjeta tarjeta-menta"><Mensaje aviso={aviso} />{!aviso && <p role="status">Cargando cuestionario…</p>}</section>;
 
   const editable = d.status === 'BORRADOR';
-  const cambiarEn = (i: number, p: Pregunta) => setD({ ...d, questions: d.questions.map((q, j) => (j === i ? p : q)) });
+  const editar = (nuevo: Detalle) => { setD(nuevo); setSinGuardar(true); };
+  const cambiarEn = (i: number, p: Pregunta) => editar({ ...d, questions: d.questions.map((q, j) => (j === i ? p : q)) });
   const mover = (i: number, paso: number) => {
     const j = i + paso;
     if (j < 0 || j >= d.questions.length) return;
     const qs = [...d.questions];
     [qs[i], qs[j]] = [qs[j], qs[i]];
-    setD({ ...d, questions: qs });
+    editar({ ...d, questions: qs });
   };
   async function guardar(e: FormEvent) {
     e.preventDefault();
@@ -104,26 +109,47 @@ export function EditorCuestionario({ id }: { id: string }) {
     setGuardando(false);
     if (!r.ok) return setAviso({ tipo: 'error', texto: [r.mensaje, ...Object.values(r.errores)].join('. ') });
     setD(r.datos);
+    setSinGuardar(false);
     setAviso({ tipo: 'exito', texto: r.datos!.validation.valid ? 'Borrador guardado; no tiene errores.' : 'Borrador guardado; revisa las preguntas marcadas con errores.' });
   }
+  // Publicar y archivar responden con el detalle actualizado; copiar abre el borrador nuevo.
+  async function accion(nombre: 'publish' | 'archive' | 'copy', exito: string) {
+    const r = await enviar<Detalle>(`/api/v1/quizzes/${id}/${nombre}`, {});
+    if (!r.ok) {
+      setAviso({ tipo: 'error', texto: r.mensaje });
+      return void cargar(); // 422: vuelve a traer los errores por pregunta del servidor
+    }
+    if (nombre === 'copy') return navegar(`/cuestionarios/${r.datos!.quiz_id}`);
+    setD(r.datos);
+    setAviso({ tipo: 'exito', texto: exito });
+  }
   const errores = (n: number) => d.validation.questions.find(q => q.order === n)?.errors;
+  const motivo = motivoSinPublicar(d.status, d.validation.valid, sinGuardar);
 
   return (
     <form className="tarjeta tarjeta-menta editor" onSubmit={guardar} noValidate aria-labelledby="titulo">
       <h1 id="titulo">Editar cuestionario</h1>
-      <p>Estado: <strong>{d.status}</strong>{editable ? '' : ' (solo se editan borradores)'}</p>
+      <p>Estado: <strong>{ESTADOS[d.status] ?? d.status}</strong>{editable ? '' : ' (solo se editan borradores)'}</p>
       <Mensaje aviso={aviso} />
+      <div className="acciones">
+        {editable && <button type="button" className="boton" disabled={motivo !== null} aria-describedby="motivo-publicar"
+          onClick={() => void accion('publish', 'Cuestionario publicado; ya puedes usarlo en una partida.')}>Publicar</button>}
+        {d.status === 'PUBLICADO' && <button type="button" className="boton boton-secundario"
+          onClick={() => void accion('archive', 'Cuestionario archivado; las partidas anteriores lo conservan.')}>Archivar</button>}
+        <button type="button" className="boton boton-secundario" onClick={() => void accion('copy', '')}>Copiar a un borrador nuevo</button>
+      </div>
+      {editable && motivo && <p id="motivo-publicar">Publicar no está disponible: {motivo}</p>}
       <fieldset disabled={!editable} className="sin-borde">
         <div className="campo"><label htmlFor="titulo-cuestionario">Título</label>
-          <input id="titulo-cuestionario" value={d.title} maxLength={120} onChange={e => setD({ ...d, title: e.target.value })} /></div>
+          <input id="titulo-cuestionario" value={d.title} maxLength={120} onChange={e => editar({ ...d, title: e.target.value })} /></div>
         {Object.values(d.validation.errors).map(m => <p key={m} className="error-campo">{m}</p>)}
         {d.questions.map((p, i) => (
           <EditorPregunta key={i} p={p} n={i + 1} errores={errores(i + 1)} cambiar={q => cambiarEn(i, q)} mover={paso => mover(i, paso)}
-            quitar={() => setD({ ...d, questions: d.questions.filter((_, j) => j !== i) })} />
+            quitar={() => editar({ ...d, questions: d.questions.filter((_, j) => j !== i) })} />
         ))}
         <div className="acciones">
           <button type="button" className="boton boton-secundario" disabled={d.questions.length >= 50}
-            onClick={() => setD({ ...d, questions: [...d.questions, nuevaPregunta('SINGLE_CHOICE')] })}>
+            onClick={() => editar({ ...d, questions: [...d.questions, nuevaPregunta('SINGLE_CHOICE')] })}>
             Agregar pregunta ({d.questions.length} de 50)
           </button>
           <button type="submit" className="boton" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar borrador'}</button>

@@ -15,6 +15,7 @@ export const NOMBRES: Record<Tipo, string> = {
   SINGLE_CHOICE: 'Opción única', TRUE_FALSE: 'Verdadero o falso', MULTIPLE_CHOICE: 'Opción múltiple',
   MATCHING: 'Emparejar', SHORT_ANSWER: 'Respuesta corta',
 };
+export const ESTADOS: Record<string, string> = { BORRADOR: 'Borrador', PUBLICADO: 'Publicado', ARCHIVADO: 'Archivado' };
 export const LIMITE_OPCIONES: Partial<Record<Tipo, [number, number]>> = { SINGLE_CHOICE: [2, 4], MULTIPLE_CHOICE: [3, 6], MATCHING: [2, 6] };
 
 // Ids opacos y estables: no dependen de la posición, así reordenar no cambia la respuesta.
@@ -68,4 +69,12 @@ export function paraGuardar(p: Pregunta): Pregunta {
     return { ...p, correct_answer: { accepted_answers: (p.correct_answer.accepted_answers ?? []).map(a => a.trim()).filter(Boolean) } };
   }
   return p;
+}
+
+/** RF-06: Publicar solo se habilita con un borrador guardado y sin errores; el motivo se muestra como texto. */
+export function motivoSinPublicar(estado: string, valido: boolean, sinGuardar: boolean): string | null {
+  if (estado !== 'BORRADOR') return 'Solo se publican borradores.';
+  if (sinGuardar) return 'Guarda los cambios antes de publicar.';
+  if (!valido) return 'Corrige los errores marcados antes de publicar.';
+  return null;
 }

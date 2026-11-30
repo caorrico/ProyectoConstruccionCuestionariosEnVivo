@@ -2,9 +2,9 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { consultar, enviar } from '../api';
 import { navegar } from '../rutas';
 import { Mensaje, type Aviso } from '../cuentas/Pantallas';
+import { ESTADOS } from './modelo';
 
 type Resumen = { quiz_id: string; title: string; status: string; updated_at: string };
-const ESTADOS: Record<string, string> = { BORRADOR: 'Borrador', PUBLICADO: 'Publicado', ARCHIVADO: 'Archivado' };
 
 // RF-04: el docente ve solo sus cuestionarios (M2 filtra por propietario) y crea borradores nuevos.
 export function ListaCuestionarios() {

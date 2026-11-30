@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { agregarOpcion, nuevaPregunta, paraGuardar, quitarFila } from '../src/cuestionarios/modelo.ts';
+import { agregarOpcion, motivoSinPublicar, nuevaPregunta, paraGuardar, quitarFila } from '../src/cuestionarios/modelo.ts';
 import { idCuestionario, resolverRuta } from '../src/rutas.ts';
 
 test('cada tipo nace con la forma del contrato v1', () => {
@@ -49,6 +49,13 @@ test('MATCHING guarda una pareja por fila y SHORT_ANSWER descarta respuestas vac
   assert.deepEqual(pares, m.data.left!.map((l, i) => ({ left_id: l.id, right_id: m.data.right![i].id })));
   const s = { ...nuevaPregunta('SHORT_ANSWER'), correct_answer: { accepted_answers: [' Quito ', '', '  '] } };
   assert.deepEqual(paraGuardar(s).correct_answer, { accepted_answers: ['Quito'] });
+});
+
+test('RF-06: Publicar se deshabilita con errores, cambios sin guardar o fuera de borrador', () => {
+  assert.equal(motivoSinPublicar('BORRADOR', true, false), null);
+  assert.match(motivoSinPublicar('BORRADOR', false, false)!, /errores/);
+  assert.match(motivoSinPublicar('BORRADOR', true, true)!, /Guarda/);
+  assert.match(motivoSinPublicar('PUBLICADO', true, false)!, /borradores/);
 });
 
 test('la ruta del editor exige un UUID', () => {
