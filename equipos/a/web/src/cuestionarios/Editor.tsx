@@ -10,7 +10,8 @@ type Detalle = { quiz_id: string; title: string; status: string; questions: Preg
 
 // RF-04: editor de 1 a 50 preguntas de los cinco tipos. Todo se maneja con controles nativos
 // (radio, casillas, campos y botones), así que funciona con teclado y en pantallas táctiles.
-function Opciones({ p, cambiar }: { p: Pregunta; cambiar: (p: Pregunta) => void }) {
+// Los radios de una pregunta comparten `name`: forman un grupo que se recorre con las flechas.
+function Opciones({ p, grupo, cambiar }: { p: Pregunta; grupo: string; cambiar: (p: Pregunta) => void }) {
   const [min, max] = LIMITE_OPCIONES[p.type]!;
   const emparejar = p.type === 'MATCHING';
   const filas = (emparejar ? p.data.left : p.data.options) ?? [];
@@ -22,7 +23,7 @@ function Opciones({ p, cambiar }: { p: Pregunta; cambiar: (p: Pregunta) => void 
       <legend>{emparejar ? 'Parejas (cada fila es un par correcto)' : 'Opciones; marca la correcta'}</legend>
       {filas.map((o, i) => (
         <div key={o.id} className="fila-opcion">
-          {p.type === 'SINGLE_CHOICE' && <input type="radio" aria-label={`Opción ${i + 1} es la correcta`} checked={p.correct_answer.option_id === o.id}
+          {p.type === 'SINGLE_CHOICE' && <input type="radio" name={grupo} aria-label={`Opción ${i + 1} es la correcta`} checked={p.correct_answer.option_id === o.id}
             onChange={() => cambiar({ ...p, correct_answer: { option_id: o.id } })} />}
           {p.type === 'MULTIPLE_CHOICE' && <input type="checkbox" aria-label={`Opción ${i + 1} es correcta`} checked={marcadas.includes(o.id)}
             onChange={e => cambiar({ ...p, correct_answer: { option_ids: e.target.checked ? [...marcadas, o.id] : marcadas.filter(x => x !== o.id) } })} />}
@@ -41,7 +42,7 @@ function Opciones({ p, cambiar }: { p: Pregunta; cambiar: (p: Pregunta) => void 
   );
 }
 
-function EditorPregunta({ p, n, errores, cambiar, mover, quitar }: {
+export function EditorPregunta({ p, n, errores, cambiar, mover, quitar }: {
   p: Pregunta; n: number; errores?: Record<string, string>; cambiar: (p: Pregunta) => void; mover: (d: -1 | 1) => void; quitar: () => void;
 }) {
   const id = `p${n}`;
@@ -57,7 +58,7 @@ function EditorPregunta({ p, n, errores, cambiar, mover, quitar }: {
       <div className="campo"><label htmlFor={`${id}-tiempo`}>Tiempo en segundos (5 a 120)</label>
         <input id={`${id}-tiempo`} type="number" min={5} max={120} value={p.time_limit_seconds}
           onChange={e => cambiar({ ...p, time_limit_seconds: Number(e.target.value) })} /></div>
-      {p.type in LIMITE_OPCIONES && <Opciones p={p} cambiar={cambiar} />}
+      {p.type in LIMITE_OPCIONES && <Opciones p={p} grupo={`${id}-correcta`} cambiar={cambiar} />}
       {p.type === 'TRUE_FALSE' && (
         <fieldset className="opciones"><legend>La afirmación es</legend>
           {[true, false].map(v => (
@@ -132,7 +133,7 @@ export function EditorCuestionario({ id }: { id: string }) {
       <p>Estado: <strong>{ESTADOS[d.status] ?? d.status}</strong>{editable ? '' : ' (solo se editan borradores)'}</p>
       <Mensaje aviso={aviso} />
       <div className="acciones">
-        {editable && <button type="button" className="boton" disabled={motivo !== null} aria-describedby="motivo-publicar"
+        {editable && <button type="button" className="boton" disabled={motivo !== null} aria-describedby={motivo ? 'motivo-publicar' : undefined}
           onClick={() => void accion('publish', 'Cuestionario publicado; ya puedes usarlo en una partida.')}>Publicar</button>}
         {d.status === 'PUBLICADO' && <button type="button" className="boton boton-secundario"
           onClick={() => void accion('archive', 'Cuestionario archivado; las partidas anteriores lo conservan.')}>Archivar</button>}

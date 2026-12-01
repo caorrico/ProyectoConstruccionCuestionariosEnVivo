@@ -22,7 +22,8 @@ Estado: **Implementado** (hay código y prueba automática), **Parcial** (solo e
 | RF-04 / RN-05 1–50 preguntas, 5–120 s, cinco tipos | `api/migrations/m2/001_cuestionarios.sql` (`preguntas`), `api/src/cuestionarios/validacion.ts`, `cuestionarios.module.ts` (`PUT /api/v1/quizzes/{id}`), `web/src/cuestionarios/Editor.tsx`, `modelo.ts` | `api/test/schema.test.js` (M2), `api/test/validacion.test.js`, `api/test/cuestionarios.test.js`, `web/test/editor.test.ts` | Implementado |
 | RF-04 publicar, archivar y copiar; versiones publicadas inmutables | `api/migrations/m2/001_cuestionarios.sql` (trigger `versiones_publicadas_inmutables`), `cuestionarios.module.ts` (`publish`, `archive`, `copy`), `web/src/cuestionarios/Editor.tsx` | `api/test/schema.test.js` (M2), `api/test/cuestionarios.test.js` | Implementado; sin prueba contra PostgreSQL real |
 | RF-05 / RN-06 importación TXT, DOCX y PDF | — | — | Pendiente (A4) |
-| RF-06 errores por pregunta y Publicar deshabilitado con errores | `cuestionarios.module.ts` (`validation` en GET, 422 al publicar), `web/src/cuestionarios/Editor.tsx`, `modelo.ts` (`motivoSinPublicar`) | `api/test/cuestionarios.test.js`, `web/test/editor.test.ts` | Implementado en el editor; falta la vista previa de importación (A4) |
+| RF-06 errores por pregunta y Publicar deshabilitado con errores | `cuestionarios.module.ts` (`validation` en GET, 422 al publicar), `web/src/cuestionarios/Editor.tsx`, `modelo.ts` (`motivoSinPublicar`) | `api/test/cuestionarios.test.js`, `web/test/editor.test.ts`, `web/test/accesibilidad.test.ts` | Implementado en el editor; falta la vista previa de importación (A4) |
+| Interfaz accesible: nombres de controles, grupos con legend, errores y avisos con texto, contraste AA | `web/src/cuestionarios/Editor.tsx`, `Lista.tsx`, `web/src/cuentas/Pantallas.tsx` (`Mensaje`), `web/src/estilos.css` | `web/test/accesibilidad.test.ts` (HTML renderizado con `react-dom/server` y contraste calculado sobre `estilos.css`) | Implementado en el editor; recorrido con teclado en navegador real en el punto 32 |
 | Contrato v1: JWKS | `api/src/cuentas/cuentas.module.ts` (`jwks`), `jwt.ts` | `api/test/sesion.test.js` | Implementado |
 | Contrato v1: acceso interno con token de servicio en tiempo constante | `api/src/cuentas/acceso-interno.ts` (`ServicioGuard`, `AccesoInternoController`) | `api/test/acceso-interno.test.js` | Implementado |
 | Contrato v1: catálogo y snapshot | — | — | Pendiente (A5) |
@@ -36,4 +37,7 @@ cd equipos/a/api
 npm run build && npm test
 # Pruebas de esquema contra PostgreSQL (se omiten sin DATABASE_URL):
 DATABASE_URL=postgres://m1:<clave>@127.0.0.1:5541/m1 npm test
+
+cd ../web
+npm run build && npm test   # Node ≥ 22.18; test/jsx.ts compila los .tsx con TypeScript
 ```
