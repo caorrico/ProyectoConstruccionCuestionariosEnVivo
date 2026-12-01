@@ -62,3 +62,7 @@ La migración 004 impide modificar el snapshot y los identificadores de propieda
 ## B2 — cierre interno de rondas
 
 Se añadió cierre transaccional únicamente después de `closes_at` según PostgreSQL, con verificación de propietario y gestión idempotente de cierres simultáneos. Compilación y 9 pruebas unitarias pasaron; una base temporal validó cierre prematuro, propietario incorrecto, cierres concurrentes y rechazo de respuestas posteriores. La base temporal se descartó. La operación aún no está conectada a un temporizador, rutas, eventos ni puntuación; `ROUND_RANKING` es solamente una transición de estado y todavía no representa un ranking calculado.
+
+## B2 — vista interna de reconexión
+
+Se añadió una vista de participante que verifica token, vencimiento y expulsión, y devuelve la pregunta pública solo mientras el reloj de PostgreSQL indica que sigue abierta. Si el plazo pasó informa `QUESTION_EXPIRED` sin pregunta. Pasaron 9 pruebas unitarias y dos pruebas de integración sobre una base temporal (cierre y reconexión sin soluciones). Es una operación interna: aún no hay ruta ni WebSocket, no se ejecuta el cierre automáticamente y no se ha probado en navegador.
