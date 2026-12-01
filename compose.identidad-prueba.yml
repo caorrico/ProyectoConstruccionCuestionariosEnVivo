@@ -4,7 +4,7 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: m1
-      POSTGRES_PASSWORD: solo_prueba_local
+      POSTGRES_PASSWORD: ${IDENTITY_TEST_DB_PASSWORD:?Defina IDENTITY_TEST_DB_PASSWORD}
       POSTGRES_DB: m1
     tmpfs: [/var/lib/postgresql/data]
     healthcheck:
@@ -17,10 +17,10 @@ services:
     environment:
       NODE_ENV: development
       SERVICE_NAME: m1
-      DATABASE_URL: postgres://m1:solo_prueba_local@db:5432/m1
+      DATABASE_URL: postgres://m1:${IDENTITY_TEST_DB_PASSWORD:?Defina IDENTITY_TEST_DB_PASSWORD}@db:5432/m1
       SEED_DEMO: "true"
-      SEED_ADMIN_PASSWORD: AdminLocal2026
-      SEED_DOCENTE_PASSWORD: DocenteLocal2026
+      SEED_ADMIN_PASSWORD: ${IDENTITY_TEST_ADMIN_PASSWORD:?Defina IDENTITY_TEST_ADMIN_PASSWORD}
+      SEED_DOCENTE_PASSWORD: ${IDENTITY_TEST_TEACHER_PASSWORD:?Defina IDENTITY_TEST_TEACHER_PASSWORD}
       JWT_ISSUER: http://localhost:3211
       JWT_AUDIENCE: cuestionarios-a,cuestionarios-b
       SERVICE_TOKEN: ${SERVICE_TOKEN:?Defina SERVICE_TOKEN de al menos 32 caracteres}

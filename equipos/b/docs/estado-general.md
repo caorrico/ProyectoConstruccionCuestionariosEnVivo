@@ -9,7 +9,10 @@ La prueba aislada de identidad construyó M1 de A sin modificar sus archivos y u
 Desde la raíz, con Docker y Node instalados, en PowerShell:
 
 ```powershell
-$env:SERVICE_TOKEN='prueba-local-identidad-entre-servicios-2026'
+$env:SERVICE_TOKEN = node -e "process.stdout.write(require('crypto').randomBytes(32).toString('hex'))"
+$env:IDENTITY_TEST_DB_PASSWORD = node -e "process.stdout.write(require('crypto').randomBytes(32).toString('hex'))"
+$env:IDENTITY_TEST_ADMIN_PASSWORD = 'A1a' + (node -e "process.stdout.write(require('crypto').randomBytes(20).toString('hex'))")
+$env:IDENTITY_TEST_TEACHER_PASSWORD = 'D1a' + (node -e "process.stdout.write(require('crypto').randomBytes(20).toString('hex'))")
 docker compose -f compose.identidad-prueba.yml up -d --build
 cd equipos/b
 npm ci
@@ -24,15 +27,15 @@ $env:A_SERVICE_TOKEN=$env:SERVICE_TOKEN
 node dist/main.js
 ```
 
-En otra terminal, iniciar sesión y consultar B con la misma sesión HTTP:
+En otra terminal, configure `IDENTITY_TEST_TEACHER_PASSWORD` con el mismo valor generado en la primera terminal (manténgalo privado), inicie sesión y consulte B con la misma sesión HTTP:
 
 ```powershell
-$body = @{ correo='docente@espe.edu.ec'; contrasena='DocenteLocal2026' } | ConvertTo-Json
+$body = @{ correo='docente@espe.edu.ec'; contrasena=$env:IDENTITY_TEST_TEACHER_PASSWORD } | ConvertTo-Json
 Invoke-RestMethod -Method Post -Uri http://localhost:3211/api/v1/auth/login -ContentType 'application/json' -Body $body -SessionVariable sesion
 Invoke-RestMethod -Uri http://localhost:3202/api/v1/games/session -WebSession $sesion
 ```
 
-La segunda respuesta debe contener `user_id` y rol `DOCENTE`; sin cookie debe responder 401. Estas credenciales y la base en tmpfs son solo para esta prueba; apagar el proceso Node y ejecutar desde la raíz `docker compose -f compose.identidad-prueba.yml down` elimina los contenedores y los datos temporales. Esta prueba no requiere ni modifica los archivos ni las bases de A existentes. El servicio B iniciado así solo permite probar la identidad; su `/health` requiere configurar PostgreSQL B.
+La segunda respuesta debe contener `user_id` y rol `DOCENTE`; sin cookie debe responder 401. Use contraseñas y token nuevos en cada prueba; la contraseña de base debe usar solo caracteres alfanuméricos para incorporarla sin escape en la URL. La base en tmpfs es solo para esta prueba; apagar el proceso Node y ejecutar desde la raíz `docker compose -f compose.identidad-prueba.yml down` elimina los contenedores y los datos temporales. Esta prueba no requiere ni modifica los archivos ni las bases de A existentes. El servicio B iniciado así solo permite probar la identidad; su `/health` requiere configurar PostgreSQL B.
 
 ## Restante y estimación
 
