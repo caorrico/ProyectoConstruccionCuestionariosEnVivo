@@ -1,18 +1,15 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { PanelAdministracion } from './cuentas/Administracion';
 import { PaginaCuentas } from './cuentas/Pantallas';
-import { resolverRuta, RUTA_INICIAL, type Ruta } from './rutas';
+import { EditorCuestionario } from './cuestionarios/Editor';
+import { ListaCuestionarios } from './cuestionarios/Lista';
+import { idCuestionario, navegar, resolverRuta, RUTA_INICIAL, type Ruta } from './rutas';
 
 function rutaActual(): Ruta {
   const ruta = resolverRuta(window.location.pathname);
   if (ruta) return ruta;
   window.history.replaceState(null, '', RUTA_INICIAL);
   return resolverRuta(RUTA_INICIAL)!;
-}
-
-export function navegar(destino: string) {
-  window.history.pushState(null, '', destino);
-  window.dispatchEvent(new PopStateEvent('popstate'));
 }
 
 function Enlace({ a, actual, children }: { a: string; actual: boolean; children: ReactNode }) {
@@ -52,11 +49,10 @@ export function App() {
           <PanelAdministracion />
         ) : ruta.seccion === 'cuentas' ? (
           <PaginaCuentas key={ruta.pagina} pagina={ruta.pagina} />
+        ) : idCuestionario(ruta) ? (
+          <EditorCuestionario key={ruta.pagina} id={ruta.pagina} />
         ) : (
-          <section className="tarjeta tarjeta-menta" aria-labelledby="titulo">
-            <h1 id="titulo">Mis cuestionarios</h1>
-            <p>Aquí podrás crear, importar y publicar tus cuestionarios.</p>
-          </section>
+          <ListaCuestionarios />
         )}
       </main>
     </>

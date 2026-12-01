@@ -64,3 +64,15 @@ a { color: var(--primario); }
 .acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .resolucion textarea { font: inherit; padding: 0.6rem 0.75rem; border-radius: 10px; border: 2px solid #7a6f99; color: var(--texto); resize: vertical; }
 .resolucion textarea[aria-invalid='true'] { border: 2px dashed #a1281e; }
+
+/* Editor de cuestionarios (RF-04): controles nativos, filas que se apilan en pantallas de 360 px. */
+.editor .campo textarea, .editor .campo select, .fila-opcion input:not([type]) { font: inherit; padding: 0.6rem 0.75rem; border-radius: 10px; border: 2px solid #7a6f99; background: #fff; color: var(--texto); }
+.sin-borde { border: 0; padding: 0; margin: 0; min-width: 0; }
+.pregunta { background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); padding: 1rem; margin: 0 0 1rem; min-width: 0; }
+.pregunta legend { font-weight: 700; padding: 0 0.25rem; }
+.opciones { border: 1px dashed var(--borde); border-radius: 10px; margin: 0 0 1rem; padding: 0.75rem; }
+.opciones label { display: inline-flex; align-items: center; gap: 0.35rem; margin-right: 1rem; min-height: 44px; }
+.fila-opcion { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+.fila-opcion input:not([type]) { flex: 1 1 10rem; min-width: 0; }
+.fila-opcion input[type='radio'], .fila-opcion input[type='checkbox'] { width: 1.4rem; height: 1.4rem; }
+.errores { background: var(--durazno); border: 2px solid #a1281e; border-radius: 10px; padding: 0.5rem 1rem 0.5rem 2rem; }
