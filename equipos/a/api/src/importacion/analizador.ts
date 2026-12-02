@@ -36,6 +36,12 @@ function booleano(s: string): boolean | null {
   return null;
 }
 
+// Compara dos listas de letras sin importar el orden ni las repeticiones.
+function mismasLetras(a: string[], b: string[]): boolean {
+  const ordenar = (xs: string[]) => [...new Set(xs)].sort((x, y) => x.localeCompare(y)).join();
+  return ordenar(a) === ordenar(b);
+}
+
 export function analizarTexto(texto: string): ResultadoImportacion {
   return analizarLineas(texto.replace(/^﻿/, '').split(/\r\n|\r|\n/).map(t => ({ texto: t })));
 }
@@ -106,13 +112,14 @@ function construir(b: Bloque): PreguntaImportada {
       ? b.respuesta.toUpperCase().split(/\s*(?:,|;|Y)\s*/)
       : valor !== null && ops.length === 2 ? ops.filter(o => booleano(o.texto) === valor).map(o => o.letra) : null;
     if (!indicadas || indicadas.some(l => !letras.includes(l))) e.correct_answer = `«Respuesta: ${b.respuesta}» no corresponde a ninguna opción`;
-    else if (marcadas.length > 0 && [...new Set(indicadas)].sort().join() !== [...new Set(marcadas)].sort().join()) e.correct_answer = 'La línea «Respuesta:» no coincide con la opción marcada';
+    else if (marcadas.length > 0 && !mismasLetras(indicadas, marcadas)) e.correct_answer = 'La línea «Respuesta:» no coincide con la opción marcada';
     else marcadas = indicadas;
   }
   if (marcadas.length === 0 && !e.correct_answer) e.correct_answer = 'Marca la respuesta con «*», negrita o una línea «Respuesta: B»';
 
   // Dos opciones «Verdadero» y «Falso» se importan como TRUE_FALSE.
-  const vf = ops.length === 2 && ops.map(o => booleano(o.texto)).sort().join() === 'false,true';
+  const valores = ops.map(o => booleano(o.texto));
+  const vf = ops.length === 2 && valores.includes(true) && valores.includes(false);
   if (vf) {
     const elegida = ops.find(o => o.letra === marcadas[0]);
     return { type: 'TRUE_FALSE', ...base, data: {}, correct_answer: marcadas.length === 1 && elegida ? { value: booleano(elegida.texto) } : {} };
