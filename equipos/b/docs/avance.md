@@ -58,3 +58,11 @@ La revisión sobre main 0e7b0f6 confirmó M1 real con JWKS y acceso interno; M2 
 Se preparó `fetchOwnedSnapshot` para consultar el snapshot publicado con credencial entre servicios y el UUID del docente verificado, validarlo y entregarlo internamente a la creación de sala. No expone el snapshot ni claves en la respuesta de creación. El proveedor debe implementar el contrato v1; el endpoint real de A no estaba disponible al momento de la prueba. Falta conectar este flujo a una ruta autenticada, controles CSRF y límites de peticiones; los módulos aún no permiten una partida manual completa.
 
 La migración 004 impide modificar el snapshot y los identificadores de propiedad y versión tras crear la partida. En una base temporal se aplicaron las migraciones dos veces y se comprobó que un snapshot mixto del simulador se guarda, rechaza modificaciones y permite otras transiciones. Aún falta conectar las operaciones a una ruta autenticada y probar con M2 real.
+
+## B2 — cierre interno de rondas
+
+Se añadió cierre transaccional únicamente después de `closes_at` según PostgreSQL, con verificación de propietario y gestión idempotente de cierres simultáneos. Compilación y 9 pruebas unitarias pasaron; una base temporal validó cierre prematuro, propietario incorrecto, cierres concurrentes y rechazo de respuestas posteriores. La base temporal se descartó. La operación aún no está conectada a un temporizador, rutas, eventos ni puntuación; `ROUND_RANKING` es solamente una transición de estado y todavía no representa un ranking calculado.
+
+## B2 — vista interna de reconexión
+
+Se añadió una vista de participante que verifica token, vencimiento y expulsión, y devuelve la pregunta pública solo mientras el reloj de PostgreSQL indica que sigue abierta. Si el plazo pasó informa `QUESTION_EXPIRED` sin pregunta. Pasaron 9 pruebas unitarias y dos pruebas de integración sobre una base temporal (cierre y reconexión sin soluciones). Es una operación interna: aún no hay ruta ni WebSocket, no se ejecuta el cierre automáticamente y no se ha probado en navegador.

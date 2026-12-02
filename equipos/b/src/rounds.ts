@@ -26,3 +26,23 @@ export async function openNextRound(pool: Pool, principal: Principal, gameId: st
  } catch (error) { await client.query('ROLLBACK'); throw error; }
  finally { client.release(); }
 }
+
+/** Closes the current round after its server deadline; callers must verify the principal. */
+export async function closeExpiredRound(pool: Pool, principal: Principal, gameId: string, roundId: string): Promise<{closed: true; alreadyClosed: boolean}> {
+ if (!principal.roles.includes('DOCENTE')) throw new RoomError('No autorizado');
+ const client=await pool.connect();
+ try {
+  await client.query('BEGIN');
+  const result=await client.query('SELECT id,owner_id,state FROM games WHERE id=$1 FOR UPDATE',[gameId]);
+  const game=result.rows[0];
+  if(!game || game.owner_id!==principal.userId) throw new RoomError('Partida no disponible');
+  const current=await client.query('SELECT id,clock_timestamp() >= closes_at AS expired FROM rounds WHERE game_id=$1 ORDER BY question_order DESC LIMIT 1',[gameId]);
+  const round=current.rows[0];
+  if(!round || round.id!==roundId) throw new RoomError('Ronda no disponible');
+  if(game.state==='ROUND_RANKING') { await client.query('COMMIT'); return {closed:true,alreadyClosed:true}; }
+  if(game.state!=='QUESTION_OPEN') throw new RoomError('Ronda no disponible');
+  if(!round.expired) throw new RoomError('La ronda todavía está abierta');
+  await client.query("UPDATE games SET state='ROUND_RANKING' WHERE id=$1",[gameId]);
+  await client.query('COMMIT'); return {closed:true,alreadyClosed:false};
+ } catch(error) { await client.query('ROLLBACK'); throw error; } finally { client.release(); }
+}
