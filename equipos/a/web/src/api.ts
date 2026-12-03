@@ -34,17 +34,28 @@ export async function consultar<T = Record<string, unknown>>(ruta: string): Prom
   }
 }
 
-export async function enviar<T = Record<string, unknown>>(ruta: string, cuerpo: unknown, metodo: 'POST' | 'PUT' = 'POST'): Promise<Respuesta<T>> {
+async function escribir<T>(ruta: string, metodo: 'POST' | 'PUT', body: BodyInit, tipo?: string): Promise<Respuesta<T>> {
   const csrf = leerCookie('cv_csrf', document.cookie);
   try {
     const res = await fetch(ruta, {
       method: metodo,
       credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json', ...(csrf ? { 'X-CSRF-Token': csrf } : {}) },
-      body: JSON.stringify(cuerpo),
+      headers: { ...(tipo ? { 'Content-Type': tipo } : {}), ...(csrf ? { 'X-CSRF-Token': csrf } : {}) },
+      body,
     });
     return interpretar<T>(res.status, await res.json().catch(() => null));
   } catch {
     return { ok: false, status: 0, datos: null, mensaje: 'No hay conexión con el servidor', errores: {} };
   }
+}
+
+export function enviar<T = Record<string, unknown>>(ruta: string, cuerpo: unknown, metodo: 'POST' | 'PUT' = 'POST'): Promise<Respuesta<T>> {
+  return escribir<T>(ruta, metodo, JSON.stringify(cuerpo), 'application/json');
+}
+
+/** Sube un archivo en el campo «file»; el navegador arma el multipart con su separador. */
+export function subir<T = Record<string, unknown>>(ruta: string, archivo: File): Promise<Respuesta<T>> {
+  const formulario = new FormData();
+  formulario.append('file', archivo, archivo.name);
+  return escribir<T>(ruta, 'POST', formulario);
 }
