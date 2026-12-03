@@ -58,7 +58,8 @@ const confirmar = <T>(consulta: Promise<T>) => consulta.catch(() => {
 });
 
 // RF-04: solo un DOCENTE con cuenta ACTIVA gestiona cuestionarios (una suspensión se nota de inmediato).
-// Las escrituras con cookie exigen el doble envío CSRF, como en M1.
+// El JWT llega en la cookie de acceso o, para el equipo B (catálogo del contrato v1), en `Authorization: Bearer`.
+// Solo las escrituras con cookie exigen el doble envío CSRF: la cabecera no la agrega el navegador por su cuenta.
 @Injectable()
 export class DocenteGuard implements CanActivate {
   constructor(@Inject(IDENTIDAD) private readonly identidad: IdentidadM1, @Inject(RELOJ) private readonly reloj: Reloj) {}
@@ -66,10 +67,11 @@ export class DocenteGuard implements CanActivate {
   async canActivate(contexto: ExecutionContext): Promise<boolean> {
     const req = contexto.switchToHttp().getRequest<SolicitudAutenticada>();
     const cookies = leerCookies(req.headers.cookie);
-    const token = cookies[COOKIE_ACCESO];
+    const portador = /^Bearer (\S+)$/.exec(req.header('authorization') ?? '')?.[1];
+    const token = portador ?? cookies[COOKIE_ACCESO];
     const claims = token ? await confirmar(this.identidad.verificar(token, this.reloj().getTime())) : null;
     if (!claims) throw new UnauthorizedException('Inicia sesión para continuar');
-    if (!['GET', 'HEAD'].includes(req.method) && !iguales(req.header('x-csrf-token'), cookies[COOKIE_CSRF])) {
+    if (!portador && !['GET', 'HEAD'].includes(req.method) && !iguales(req.header('x-csrf-token'), cookies[COOKIE_CSRF])) {
       throw new ForbiddenException('Falta la protección CSRF; recarga la página e inténtalo de nuevo');
     }
     const cuenta = await confirmar(this.identidad.cuenta(claims.sub));

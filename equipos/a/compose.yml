@@ -52,7 +52,10 @@ services:
       JWT_ISSUER: ${JWT_ISSUER:-http://localhost:3001}
       JWT_AUDIENCE: cuestionarios-a
   web:
-    build: ./web
+    build:
+      context: ./web
+      args:
+        VITE_PARTIDAS_URL: ${PARTIDAS_URL:-}
     # Sirve /cuentas y /cuestionarios y reenvía /api/v1 a M1 y M2 en el mismo origen.
     environment:
       M1_URL: http://m1:3000

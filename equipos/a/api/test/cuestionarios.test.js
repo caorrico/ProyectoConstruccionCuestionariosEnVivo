@@ -125,6 +125,25 @@ test('RF-04/RF-06: PUT guarda borradores incompletos, devuelve errores por pregu
   assert.equal((await pedir('PUT', `/${quiz_id}`, sesion(1), { title: 'H', questions: [] })).status, 409);
 });
 
+test('contrato v1: el catálogo de publicados es {items:[{quiz_id, title}]} solo del docente, también con Bearer', async () => {
+  quizzes.splice(0, quizzes.length);
+  const propio = nuevo(id(1), 'Catálogo propio');
+  const ajeno = nuevo(id(2), 'Catálogo ajeno');
+  nuevo(id(1), 'Borrador propio');
+  propio.estado = ajeno.estado = 'PUBLICADO';
+  const portador = n => ({ authorization: `Bearer ${firmador.firmar({ sub: id(n), roles: [cuentas[id(n)][1]], sv: 1 })}` });
+  for (const headers of [sesion(1), portador(1)]) {
+    const res = await pedir('GET', '?status=PUBLICADO', headers);
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+    assert.deepEqual(await res.json(), { items: [{ quiz_id: propio.id, title: 'Catálogo propio' }] });
+  }
+  assert.equal((await pedir('GET', '?status=PUBLICADO', { authorization: 'Bearer a.b.c' })).status, 401);
+  assert.equal((await pedir('GET', '?status=PUBLICADO', portador(3))).status, 401, 'cuenta suspendida');
+  // Con Bearer no hay cookie que un sitio ajeno pueda aprovechar, así que no se pide CSRF.
+  const creado = await pedir('POST', '', portador(2), { title: 'Desde B' });
+  assert.equal(creado.status, 201);
+});
+
 test('RF-04/RF-06: publicar crea una versión con el formato del snapshot solo si no hay errores; luego archivar y copiar', async () => {
   const { quiz_id } = await (await pedir('POST', '', sesion(1), { title: 'Geografía' })).json();
   const ruta = `/${quiz_id}`;
