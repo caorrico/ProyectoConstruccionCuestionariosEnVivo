@@ -1,4 +1,4 @@
-import { BadRequestException, Body, ConflictException, Controller, Delete, DynamicModule, Get, HttpCode, Inject } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, Controller, Delete, DynamicModule, Get, Header, HttpCode, Inject } from '@nestjs/common';
 import { Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post, Put, Query, Req, UnprocessableEntityException, UseGuards } from '@nestjs/common';
 import { Transform } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsNotEmpty, IsString, MaxLength } from 'class-validator';
@@ -65,6 +65,8 @@ export class CuestionariosService {
        WHERE propietario_id = $1 AND ($2::text IS NULL OR estado = $2) ORDER BY actualizado_en DESC, id LIMIT 200`,
       [dueno, estado ?? null],
     );
+    // Contrato v1: el catálogo de publicados que consume B es exactamente {items:[{quiz_id, title}]}.
+    if (estado === 'PUBLICADO') return { items: rows.map(f => ({ quiz_id: f.id, title: f.titulo })) };
     return { items: rows.map(resumen) };
   }
 
@@ -188,6 +190,7 @@ export class CuestionariosController {
   constructor(private readonly servicio: CuestionariosService) {}
 
   @Get()
+  @Header('Cache-Control', 'no-store')
   listar(@Req() req: SolicitudAutenticada, @Query('status') estado?: string) {
     return this.servicio.listar(req.actorId!, estado);
   }

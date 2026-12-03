@@ -6,6 +6,8 @@ RUN npm ci --ignore-scripts
 COPY tsconfig.json vite.config.ts index.html ./
 COPY src ./src
 COPY test ./test
+# Contrato v1: base de /partidas/nueva (B). Vacía = mismo origen, detrás del gateway integrado.
+ARG VITE_PARTIDAS_URL=""
 RUN npm run build
 USER node
 EXPOSE 3100

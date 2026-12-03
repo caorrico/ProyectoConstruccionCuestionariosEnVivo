@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { consultar, enviar } from '../api';
-import { navegar } from '../rutas';
+import { enlacePartida, navegar } from '../rutas';
 import { Mensaje, type Aviso } from '../cuentas/Pantallas';
 import { ESTADOS } from './modelo';
 
@@ -34,6 +34,8 @@ export function ListaCuestionarios() {
       </form>
       {items === null && !aviso && <p role="status">Cargando cuestionarios…</p>}
       {items?.length === 0 && <p>Todavía no tienes cuestionarios.</p>}
+      {items && <Catalogo items={items.filter(c => c.status === 'PUBLICADO')} />}
+      <h2>Todos mis cuestionarios</h2>
       <ul className="lista-cuentas">
         {items?.map(c => (
           <li key={c.quiz_id} className="cuenta">
@@ -42,6 +44,26 @@ export function ListaCuestionarios() {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+// Contrato v1: solo los publicados propios pueden iniciar una partida; el enlace lleva a /partidas/nueva de B.
+// Es un enlace normal (sin navegar()): la página de partidas no pertenece a esta aplicación.
+export function Catalogo({ items }: { items: Pick<Resumen, 'quiz_id' | 'title'>[] }) {
+  return (
+    <section className="tarjeta tarjeta-celeste" aria-labelledby="titulo-catalogo">
+      <h2 id="titulo-catalogo">Listos para una partida</h2>
+      {items.length === 0
+        ? <p>Publica un cuestionario para poder usarlo en una partida.</p>
+        : <ul className="lista-cuentas">
+          {items.map(c => (
+            <li key={c.quiz_id} className="cuenta">
+              <p><strong>{c.title}</strong> · Estado: Publicado</p>
+              <a className="boton" href={enlacePartida(c.quiz_id)} aria-label={`Crear partida con «${c.title}»`}>Crear partida</a>
+            </li>
+          ))}
+        </ul>}
     </section>
   );
 }

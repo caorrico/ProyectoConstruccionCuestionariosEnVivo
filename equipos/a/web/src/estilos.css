@@ -37,6 +37,7 @@ main { max-width: 60rem; margin: 0 auto; padding: 1.5rem clamp(1rem, 4vw, 2.5rem
 .tarjeta { padding: 1.25rem 1.5rem; border-radius: var(--radio); border: 1px solid var(--borde); }
 .tarjeta-lavanda { background: var(--lavanda); }
 .tarjeta-menta { background: var(--menta); }
+.tarjeta-celeste { background: var(--celeste); margin: 1rem 0; }
 
 /* Formularios de cuentas: el campo inválido cambia de borde a discontinuo y su error lleva "⚠". */
 .formulario { max-width: 32rem; margin: 0 auto; }
@@ -47,6 +48,7 @@ main { max-width: 60rem; margin: 0 auto; padding: 1.5rem clamp(1rem, 4vw, 2.5rem
 .error-campo { color: #a1281e; font-weight: 600; }
 .error-campo::before { content: '⚠ '; }
 .boton { font: inherit; font-weight: 600; padding: 0.6rem 1.4rem; border-radius: 999px; border: 2px solid var(--primario); background: var(--primario); color: var(--primario-texto); cursor: pointer; }
+a.boton { display: inline-block; text-decoration: none; }
 .boton:disabled { opacity: 0.65; cursor: progress; }
 .boton-secundario { background: #fff; color: var(--primario); }
 .aviso { padding: 0.75rem 1rem; border-radius: 10px; margin-bottom: 1rem; border: 2px solid; }
