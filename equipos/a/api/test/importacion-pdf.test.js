@@ -2,30 +2,8 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ErrorImportacion, verificarArchivo } = require('../dist/importacion/archivo');
 const { MAX_PAGINAS, lineasDeItems, importarPdf } = require('../dist/importacion/pdf');
+const { pdf } = require('./fixtures/documentos');
 
-// PDF mínimo con Helvetica (WinAnsi, admite tildes y ñ). Cada página es una lista de
-// líneas de texto; `null` deja la página sin texto, como un escaneo (solo un rectángulo).
-function pdf(paginas, { extra = '' } = {}) {
-  const escapar = s => s.replace(/[\\()]/g, c => `\\${c}`);
-  const objetos = ['<< /Type /Catalog /Pages 2 0 R >>', null,
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'];
-  const hijos = [];
-  for (const lineas of paginas) {
-    const flujo = lineas
-      ? `BT /F1 12 Tf 14 TL 50 780 Td ${lineas.map(l => `(${escapar(l)}) Tj T*`).join(' ')} ET`
-      : '0.5 g 50 50 500 700 re f';
-    objetos.push(`<< /Length ${Buffer.byteLength(flujo, 'latin1')} >>\nstream\n${flujo}\nendstream`);
-    objetos.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${objetos.length} 0 R ${extra} >>`);
-    hijos.push(`${objetos.length} 0 R`);
-  }
-  objetos[1] = `<< /Type /Pages /Kids [${hijos.join(' ')}] /Count ${hijos.length} >>`;
-  let salida = '%PDF-1.4\n';
-  const desplazamientos = objetos.map((o, i) => { const d = Buffer.byteLength(salida, 'latin1'); salida += `${i + 1} 0 obj\n${o}\nendobj\n`; return d; });
-  const xref = Buffer.byteLength(salida, 'latin1');
-  salida += `xref\n0 ${objetos.length + 1}\n0000000000 65535 f \n${desplazamientos.map(d => `${String(d).padStart(10, '0')} 00000 n \n`).join('')}`;
-  salida += `trailer\n<< /Size ${objetos.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
-  return Buffer.from(salida, 'latin1');
-}
 const rechaza = (promesa, codigo, fragmento) => assert.rejects(promesa, e => {
   assert.ok(e instanceof ErrorImportacion, String(e));
   assert.equal(e.codigo, codigo);
