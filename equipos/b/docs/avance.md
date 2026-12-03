@@ -66,3 +66,7 @@ Se añadió cierre transaccional únicamente después de `closes_at` según Post
 ## B2 — vista interna de reconexión
 
 Se añadió una vista de participante que verifica token, vencimiento y expulsión, y devuelve la pregunta pública solo mientras el reloj de PostgreSQL indica que sigue abierta. Si el plazo pasó informa `QUESTION_EXPIRED` sin pregunta. Pasaron 9 pruebas unitarias y dos pruebas de integración sobre una base temporal (cierre y reconexión sin soluciones). Es una operación interna: aún no hay ruta ni WebSocket, no se ejecuta el cierre automáticamente y no se ha probado en navegador.
+
+## B2 — protección de escrituras con cookie
+
+Se preparó un validador interno que exige cookie y cabecera CSRF únicas y coincidentes, y un origen explícitamente configurado. Sin configuración o ante valores ambiguos falla cerrado. Todavía no está conectado a rutas: antes de exponer operaciones faltan guardas, límites de peticiones, auditoría y pruebas de transporte.
