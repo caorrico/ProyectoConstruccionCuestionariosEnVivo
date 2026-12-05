@@ -16,7 +16,7 @@ test('creación de sala de desarrollo exige identidad, origen y CSRF y no expone
   assert.equal((await request({cookie,origin:'http://localhost:9999','x-csrf-token':csrf})).status,403);
   assert.equal((await request({cookie:`cv_csrf=${csrf}`,origin,'x-csrf-token':csrf})).status,401);
   const response=await request({cookie,origin,'x-csrf-token':csrf}); assert.equal(response.status,201); const data=await response.json(); gameId=data.gameId;
-  assert.deepEqual(Object.keys(data).sort(),['gameId','pin']); assert.match(data.pin,/^\d{6}$/); assert.equal(response.headers.get('cache-control'),'no-store');
+  assert.deepEqual(Object.keys(data).sort((a,b)=>a.localeCompare(b)),['gameId','pin']); assert.match(data.pin,/^\d{6}$/); assert.equal(response.headers.get('cache-control'),'no-store');
   const saved=await pool.query('SELECT owner_id,snapshot FROM games WHERE id=$1',[gameId]); assert.equal(saved.rowCount,1); assert.equal(saved.rows[0].snapshot.questions.length,5);
  } finally {if(gameId) await pool.query('DELETE FROM games WHERE id=$1',[gameId]); await pool.end(); if(service)service.kill(); simulator.kill();}
 });
