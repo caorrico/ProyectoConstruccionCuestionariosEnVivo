@@ -5,7 +5,9 @@ import { ArrayMaxSize, IsArray, IsNotEmpty, IsString, MaxLength } from 'class-va
 import type { Pool, PoolClient } from 'pg';
 import type { SolicitudAutenticada } from '../cuentas/autenticacion';
 import { PG_POOL } from '../database';
+import { ServicioGuard } from '../cuentas/acceso-interno';
 import { DocenteGuard, IDENTIDAD, IdentidadM1 } from './identidad';
+import { SnapshotController } from './snapshot';
 import { LIMITES, TIPOS, validarCuestionario, validarPregunta, type Errores, type Tipo } from './validacion';
 
 const ESTADOS = ['BORRADOR', 'PUBLICADO', 'ARCHIVADO'];
@@ -241,8 +243,8 @@ export class CuestionariosModule {
   static forIdentidad(identidad: IdentidadM1): DynamicModule {
     return {
       module: CuestionariosModule,
-      controllers: [CuestionariosController],
-      providers: [CuestionariosService, DocenteGuard, { provide: IDENTIDAD, useValue: identidad }],
+      controllers: [CuestionariosController, SnapshotController],
+      providers: [CuestionariosService, DocenteGuard, ServicioGuard, { provide: IDENTIDAD, useValue: identidad }],
     };
   }
 }

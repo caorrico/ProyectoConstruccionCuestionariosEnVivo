@@ -27,7 +27,7 @@ Estado: **Implementado** (hay código y prueba automática), **Parcial** (solo e
 | Contrato v1: JWKS | `api/src/cuentas/cuentas.module.ts` (`jwks`), `jwt.ts` | `api/test/sesion.test.js` | Implementado |
 | Contrato v1: acceso interno con token de servicio en tiempo constante | `api/src/cuentas/acceso-interno.ts` (`ServicioGuard`, `AccesoInternoController`) | `api/test/acceso-interno.test.js` | Implementado |
 | Contrato v1: catálogo `GET /api/v1/quizzes?status=PUBLICADO` → `{items:[{quiz_id, title}]}` (cookie o Bearer) y enlace a `/partidas/nueva?quiz_id=` con base configurable | `api/src/cuestionarios/cuestionarios.module.ts` (`listar`), `identidad.ts` (`DocenteGuard`), `web/src/cuestionarios/Lista.tsx` (`Catalogo`), `web/src/rutas.ts` (`enlacePartida`) | `api/test/cuestionarios.test.js`, `web/test/catalogo.test.ts` | Implementado |
-| Contrato v1: snapshot publicado | — | — | Pendiente (A5, punto 30) |
+| Contrato v1: snapshot `GET /internal/v1/quizzes/{id}/published-snapshot?owner_id=` (token de servicio; 404 si no está publicado o es de otro docente) | `api/src/cuestionarios/snapshot.ts` (`SnapshotController`, `aSnapshot`), `api/src/cuentas/acceso-interno.ts` (`ServicioGuard`) | `api/test/snapshot.test.js` | Implementado; pruebas de contrato con el validador de B en el punto 31 |
 | Infraestructura: migraciones únicas, ordenadas y transaccionales | `api/src/migrate.ts` (`pendingFiles`, `applyMigrations`) | `api/test/migrate.test.js` | Implementado |
 | Datos de demostración idempotentes | `api/src/seed.ts` | `api/test/seed.test.js` | Implementado |
 
