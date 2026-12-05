@@ -72,3 +72,9 @@ Se añadió una vista de participante que verifica token, vencimiento y expulsi�
 Se preparó un validador interno que exige cookie y cabecera CSRF únicas y coincidentes, y un origen explícitamente configurado. Sin configuración o ante valores ambiguos falla cerrado. Todavía no está conectado a rutas: antes de exponer operaciones faltan guardas, límites de peticiones, auditoría y pruebas de transporte.
 
 Para ejecutar `snapshot-provider.integration.js` y `snapshot-database.integration.js`, configure `SIMULATOR_TEST_ISSUER` con el emisor de desarrollo del simulador (`http://simulator-a:3000`); la segunda prueba también requiere `TEST_DATABASE_URL`. La comunicación HTTP se limita a estas pruebas locales; producción exige HTTPS. El cambio no ejecuta nuevamente la prueba con PostgreSQL.
+
+## B2 — creación de partida para desarrollo
+
+`POST /api/v1/games` permite crear una sala desde un snapshot del proveedor configurado solo con `NODE_ENV=development`. Comprueba cookie de acceso y rol/estado en A, origen configurado y doble envío CSRF; obtiene el snapshot con la identidad del docente y devuelve únicamente ID y PIN. Incluye un límite local por dirección, válido solo para una instancia; la ruta falla cerrada fuera de desarrollo hasta contar con controles de despliegue compartidos. M3 aún no está publicado por un gateway y faltan las rutas del estudiante, eventos, auditoría y una interfaz; todavía no hay partida jugable.
+
+Verificado: 10 pruebas unitarias, compilación y una prueba HTTP con simulador y PostgreSQL temporal: creación correcta, rechazo de CSRF ausente, origen incorrecto y sesión ausente, sin revelar snapshot. No se probaron carga ni proveedor M2 real.
