@@ -70,3 +70,5 @@ Se añadió una vista de participante que verifica token, vencimiento y expulsi�
 ## B2 — protección de escrituras con cookie
 
 Se preparó un validador interno que exige cookie y cabecera CSRF únicas y coincidentes, y un origen explícitamente configurado. Sin configuración o ante valores ambiguos falla cerrado. Todavía no está conectado a rutas: antes de exponer operaciones faltan guardas, límites de peticiones, auditoría y pruebas de transporte.
+
+Para ejecutar `snapshot-provider.integration.js` y `snapshot-database.integration.js`, configure `SIMULATOR_TEST_ISSUER` con el emisor de desarrollo del simulador (`http://simulator-a:3000`); la segunda prueba también requiere `TEST_DATABASE_URL`. La comunicación HTTP se limita a estas pruebas locales; producción exige HTTPS. El cambio no ejecuta nuevamente la prueba con PostgreSQL.
