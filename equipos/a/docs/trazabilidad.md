@@ -17,7 +17,7 @@ Estado: **Implementado** (hay código y prueba automática), **Parcial** (solo e
 | RF-03 / RN-04 bloqueo de 15 min tras 5 fallos seguidos, independiente del estado | `api/src/cuentas/sesion.service.ts` (`registrarFallo`, `MAX_INTENTOS`, `BLOQUEO_MS`), `api/src/reloj.ts`; columnas `intentos_fallidos`, `bloqueado_hasta` | `api/test/bloqueo.test.js` | Implementado |
 | RF-03 recuperación de contraseña con enlace de un solo uso (1 h) | `api/src/cuentas/cuentas.service.ts` (`solicitarRecuperacion`, `restablecer`), `tokens.ts` (`RECUPERACION`), `registro.dto.ts` (`RestablecerDto`) | `api/test/recuperacion.test.js` | Implementado |
 | RF-03 / RN-04 invalidación de sesiones (`version_sesion`) | `api/migrations/m1/001_cuentas.sql` (`version_sesion`), claim `sv` en `jwt.ts`, incremento en `restablecer` y al suspender, rechazo de `sv` antiguo en `AdministradorGuard` | `api/test/recuperacion.test.js`, `api/test/administracion.test.js` | Implementado en A; en B la suspensión se ve por `status`, pero el `sv` antiguo tras un restablecimiento requiere ampliar el contrato (pedido en `avance.md`) |
-| RF-01 / RF-03 pantallas de registro, verificación (con reenvío) e inicio de sesión | `web/src/cuentas/Pantallas.tsx`, `web/src/api.ts` (CSRF de doble envío) | `web/test/cuentas.test.ts` | Implementado; sin prueba de navegador hasta el punto 32 |
+| RF-01 / RF-03 pantallas de registro, verificación (con reenvío) e inicio de sesión | `web/src/cuentas/Pantallas.tsx`, `web/src/api.ts` (CSRF de doble envío) | `web/test/cuentas.test.ts`, `web/e2e/docente.spec.ts`, `web/e2e/administrador.spec.ts` (Playwright) | Implementado |
 | RF-04 CRUD de borradores con control de propiedad (solo docentes ACTIVA) | `api/src/cuestionarios/cuestionarios.module.ts`, `identidad.ts` (`DocenteGuard`: JWKS y consulta interna de M1) | `api/test/cuestionarios.test.js` | Implementado |
 | RF-04 / RN-05 1–50 preguntas, 5–120 s, cinco tipos | `api/migrations/m2/001_cuestionarios.sql` (`preguntas`), `api/src/cuestionarios/validacion.ts`, `cuestionarios.module.ts` (`PUT /api/v1/quizzes/{id}`), `web/src/cuestionarios/Editor.tsx`, `modelo.ts` | `api/test/schema.test.js` (M2), `api/test/validacion.test.js`, `api/test/cuestionarios.test.js`, `web/test/editor.test.ts` | Implementado |
 | RF-04 publicar, archivar y copiar; versiones publicadas inmutables | `api/migrations/m2/001_cuestionarios.sql` (trigger `versiones_publicadas_inmutables`), `cuestionarios.module.ts` (`publish`, `archive`, `copy`), `web/src/cuestionarios/Editor.tsx` | `api/test/schema.test.js` (M2), `api/test/cuestionarios.test.js` | Implementado; sin prueba contra PostgreSQL real |
@@ -41,4 +41,5 @@ DATABASE_URL=postgres://m1:<clave>@127.0.0.1:5541/m1 npm test
 
 cd ../web
 npm run build && npm test   # Node ≥ 22.18; test/jsx.ts compila los .tsx con TypeScript
+npm run test:e2e            # Playwright: Edge en Windows; en otros, npx playwright install chromium
 ```
