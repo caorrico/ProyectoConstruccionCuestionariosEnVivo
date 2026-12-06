@@ -34,7 +34,8 @@ function developmentRequest(req:Request): void {
 function validId(id:string):boolean { return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id); }
 function participantToken(req:Request):string {
   const value=/^Bearer ([A-Za-z0-9_-]{43})$/.exec(req.header('authorization') ?? '');
-  if(!value) throw new UnauthorizedException('Sesión no válida'); return value[1];
+  if(!value) throw new UnauthorizedException('Sesión no válida');
+  return value[1];
 }
 @Controller('api/v1/games')
 class SessionController {
@@ -55,7 +56,7 @@ class SessionController {
   }
   @Post('join') @Header('Cache-Control','no-store') async join(@Req() req:Request, @Body() body:unknown) {
     developmentRequest(req);
-    if(!body || typeof body!=='object' || Array.isArray(body) || Object.keys(body).sort().join(',')!=='nickname,pin') throw new BadRequestException('Datos inválidos');
+    if(!body || typeof body!=='object' || Array.isArray(body) || Object.keys(body).sort((a,b)=>a.localeCompare(b)).join(',')!=='nickname,pin') throw new BadRequestException('Datos inválidos');
     const input=body as {pin:unknown;nickname:unknown};
     if(typeof input.pin!=='string') throw new BadRequestException('Datos inválidos');
     try { return await joinRoom(pool,input.pin,input.nickname); } catch { throw new BadRequestException('No se pudo ingresar a la sala'); }
