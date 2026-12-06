@@ -18,5 +18,14 @@ test('creación de sala de desarrollo exige identidad, origen y CSRF y no expone
   const response=await request({cookie,origin,'x-csrf-token':csrf}); assert.equal(response.status,201); const data=await response.json(); gameId=data.gameId;
   assert.deepEqual(Object.keys(data).sort((a,b)=>a.localeCompare(b)),['gameId','pin']); assert.match(data.pin,/^\d{6}$/); assert.equal(response.headers.get('cache-control'),'no-store');
   const saved=await pool.query('SELECT owner_id,snapshot FROM games WHERE id=$1',[gameId]); assert.equal(saved.rowCount,1); assert.equal(saved.rows[0].snapshot.questions.length,5);
+  const join=await fetch(app+'/api/v1/games/join',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin:data.pin,nickname:'Alumna'})}); assert.equal(join.status,201); const player=await join.json(); assert.equal(player.gameId,gameId);
+  const playerHeaders={authorization:'Bearer '+player.token};
+  const waiting=await fetch(`${app}/api/v1/games/${gameId}/participant`,{headers:playerHeaders}); assert.equal((await waiting.json()).state,'WAITING');
+  assert.equal((await fetch(`${app}/api/v1/games/${gameId}/participant`)).status,401);
+  const open=await fetch(`${app}/api/v1/games/${gameId}/rounds`,{method:'POST',headers:{cookie,origin,'x-csrf-token':csrf}}); assert.equal(open.status,201); const round=await open.json(); assert.ok(!JSON.stringify(round).includes('correct_answer'));
+  const current=await fetch(`${app}/api/v1/games/${gameId}/participant`,{headers:playerHeaders}); assert.ok(!JSON.stringify(await current.json()).includes('correct_answer'));
+  const answer=()=>fetch(`${app}/api/v1/games/${gameId}/rounds/${round.roundId}/answers`,{method:'POST',headers:{...playerHeaders,'content-type':'application/json'},body:JSON.stringify({option_id:'a'})});
+  assert.equal((await answer()).status,201); assert.equal((await answer()).status,400);
+
  } finally {if(gameId) await pool.query('DELETE FROM games WHERE id=$1',[gameId]); await pool.end(); if(service)service.kill(); simulator.kill();}
 });
