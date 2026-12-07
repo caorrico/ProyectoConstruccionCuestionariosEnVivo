@@ -30,6 +30,7 @@ Estado: **Implementado** (hay código y prueba automática), **Parcial** (solo e
 | Contrato v1: snapshot `GET /internal/v1/quizzes/{id}/published-snapshot?owner_id=` (token de servicio; 404 si no está publicado o es de otro docente) | `api/src/cuestionarios/snapshot.ts` (`SnapshotController`, `aSnapshot`), `api/src/cuentas/acceso-interno.ts` (`ServicioGuard`) | `api/test/snapshot.test.js`, `api/test/contrato-cuestionarios.test.js` (publicar → snapshot validado con la réplica de `validateSnapshot` de B) | Implementado; sin prueba contra PostgreSQL real |
 | Infraestructura: migraciones únicas, ordenadas y transaccionales | `api/src/migrate.ts` (`pendingFiles`, `applyMigrations`) | `api/test/migrate.test.js` | Implementado |
 | Datos de demostración idempotentes | `api/src/seed.ts` | `api/test/seed.test.js` | Implementado |
+| Arranque, demo sin B y despliegue en PostgreSQL administrado | `docs/guia.md`, `README.md` | Revisión manual de los comandos contra `compose.yml`, `vite.config.ts` y `migrate.ts` | Documentado; la demo con Docker no se ejecutó en la máquina de desarrollo |
 
 ## Cómo ejecutar las pruebas
 
