@@ -52,3 +52,33 @@ Se verificaron compilación y 6 pruebas unitarias, y 5 pruebas de integración c
 ## Revisión e integración de identidad
 
 La revisión sobre main 0e7b0f6 confirmó M1 real con JWKS y acceso interno; M2 aún no implementa catálogo ni snapshot. Se agregó configuración explícita y una ruta de lectura de sesión docente en M3, además de una prueba con M1 real y base temporal. `npm run check` pasó 7 pruebas; la integración con login, firma, estado y rol efectivo pasó tras ampliar el tiempo de arranque por lentitud local. Todavía no hay rutas de juego ni frontend. Véase `docs/estado-general.md` para pasos manuales y estimación; el contrato v1 no permite invalidar anticipadamente el JWT tras cambiar la contraseña sin acuerdo con A.
+
+## B2 — consumo de snapshot del proveedor
+
+Se preparó `fetchOwnedSnapshot` para consultar el snapshot publicado con credencial entre servicios y el UUID del docente verificado, validarlo y entregarlo internamente a la creación de sala. No expone el snapshot ni claves en la respuesta de creación. El proveedor debe implementar el contrato v1; el endpoint real de A no estaba disponible al momento de la prueba. Falta conectar este flujo a una ruta autenticada, controles CSRF y límites de peticiones; los módulos aún no permiten una partida manual completa.
+
+La migración 004 impide modificar el snapshot y los identificadores de propiedad y versión tras crear la partida. En una base temporal se aplicaron las migraciones dos veces y se comprobó que un snapshot mixto del simulador se guarda, rechaza modificaciones y permite otras transiciones. Aún falta conectar las operaciones a una ruta autenticada y probar con M2 real.
+
+## B2 — cierre interno de rondas
+
+Se añadió cierre transaccional únicamente después de `closes_at` según PostgreSQL, con verificación de propietario y gestión idempotente de cierres simultáneos. Compilación y 9 pruebas unitarias pasaron; una base temporal validó cierre prematuro, propietario incorrecto, cierres concurrentes y rechazo de respuestas posteriores. La base temporal se descartó. La operación aún no está conectada a un temporizador, rutas, eventos ni puntuación; `ROUND_RANKING` es solamente una transición de estado y todavía no representa un ranking calculado.
+
+## B2 — vista interna de reconexión
+
+Se añadió una vista de participante que verifica token, vencimiento y expulsión, y devuelve la pregunta pública solo mientras el reloj de PostgreSQL indica que sigue abierta. Si el plazo pasó informa `QUESTION_EXPIRED` sin pregunta. Pasaron 9 pruebas unitarias y dos pruebas de integración sobre una base temporal (cierre y reconexión sin soluciones). Es una operación interna: aún no hay ruta ni WebSocket, no se ejecuta el cierre automáticamente y no se ha probado en navegador.
+
+## B2 — protección de escrituras con cookie
+
+Se preparó un validador interno que exige cookie y cabecera CSRF únicas y coincidentes, y un origen explícitamente configurado. Sin configuración o ante valores ambiguos falla cerrado. Todavía no está conectado a rutas: antes de exponer operaciones faltan guardas, límites de peticiones, auditoría y pruebas de transporte.
+
+Para ejecutar `snapshot-provider.integration.js` y `snapshot-database.integration.js`, configure `SIMULATOR_TEST_ISSUER` con el emisor de desarrollo del simulador (`http://simulator-a:3000`); la segunda prueba también requiere `TEST_DATABASE_URL`. La comunicación HTTP se limita a estas pruebas locales; producción exige HTTPS. El cambio no ejecuta nuevamente la prueba con PostgreSQL.
+
+## B2 — creación de partida para desarrollo
+
+`POST /api/v1/games` permite crear una sala desde un snapshot del proveedor configurado solo con `NODE_ENV=development`. Comprueba cookie de acceso y rol/estado en A, origen configurado y doble envío CSRF; obtiene el snapshot con la identidad del docente y devuelve únicamente ID y PIN. Incluye un límite local por dirección, válido solo para una instancia; la ruta falla cerrada fuera de desarrollo hasta contar con controles de despliegue compartidos. M3 aún no está publicado por un gateway y faltan las rutas del estudiante, eventos, auditoría y una interfaz; todavía no hay partida jugable.
+
+Verificado: 10 pruebas unitarias, compilación y una prueba HTTP con simulador y PostgreSQL temporal: creación correcta, rechazo de CSRF ausente, origen incorrecto y sesión ausente, sin revelar snapshot. No se probaron carga ni proveedor M2 real.
+
+## B2 — rutas de desarrollo para estudiante
+
+Se conectaron rutas HTTP de ingreso, apertura de ronda por docente, vista de participante y envío de respuesta con sesiones y comprobaciones existentes. La apertura exige CSRF y rol activo; las rutas de participante usan un token independiente en Authorization. Permanecen deshabilitadas fuera de desarrollo. El límite de 300 solicitudes por dirección por minuto es local a una instancia y debe sustituirse antes de desplegar. La prueba HTTP con simulador y PostgreSQL temporal cubrió creación, ingreso, apertura, lectura sin soluciones, respuesta y duplicado; `npm run check` pasó 10 pruebas. Faltan cierre automático y eventos, controles y auditoría de moderación, puntuación, gateway y frontend. No se ha probado rendimiento ni un recorrido completo en navegador.
