@@ -6,6 +6,7 @@ import type { Pool, PoolClient } from 'pg';
 import type { SolicitudAutenticada } from '../cuentas/autenticacion';
 import { PG_POOL } from '../database';
 import { ServicioGuard } from '../cuentas/acceso-interno';
+import { ImportacionController } from '../importacion/carga';
 import { DocenteGuard, IDENTIDAD, IdentidadM1 } from './identidad';
 import { SnapshotController } from './snapshot';
 import { LIMITES, TIPOS, validarCuestionario, validarPregunta, type Errores, type Tipo } from './validacion';
@@ -243,7 +244,7 @@ export class CuestionariosModule {
   static forIdentidad(identidad: IdentidadM1): DynamicModule {
     return {
       module: CuestionariosModule,
-      controllers: [CuestionariosController, SnapshotController],
+      controllers: [ImportacionController, CuestionariosController, SnapshotController],
       providers: [CuestionariosService, DocenteGuard, ServicioGuard, { provide: IDENTIDAD, useValue: identidad }],
     };
   }

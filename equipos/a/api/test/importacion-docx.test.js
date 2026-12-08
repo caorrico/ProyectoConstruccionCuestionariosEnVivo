@@ -1,32 +1,9 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { crc32, deflateRawSync } = require('node:zlib');
+const { zip } = require('./fixtures/documentos');
 const { ErrorImportacion, verificarArchivo } = require('../dist/importacion/archivo');
 const { LIMITE_XML, leerEntradaZip, lineasDeDocumento, importarDocx } = require('../dist/importacion/docx');
 
-// ZIP mínimo (método deflate) con las entradas dadas, como los que guarda Word.
-function zip(entradas) {
-  const locales = [], central = [];
-  let desplazamiento = 0;
-  for (const [nombre, contenido] of Object.entries(entradas)) {
-    const datos = Buffer.from(contenido), comprimido = deflateRawSync(datos), n = Buffer.from(nombre);
-    const cabecera = Buffer.alloc(30);
-    cabecera.writeUInt32LE(0x04034b50, 0); cabecera.writeUInt16LE(8, 8);
-    cabecera.writeUInt32LE(crc32(datos), 14); cabecera.writeUInt32LE(comprimido.length, 18);
-    cabecera.writeUInt32LE(datos.length, 22); cabecera.writeUInt16LE(n.length, 26);
-    const indice = Buffer.alloc(46);
-    indice.writeUInt32LE(0x02014b50, 0); indice.writeUInt16LE(8, 10);
-    indice.writeUInt32LE(crc32(datos), 16); indice.writeUInt32LE(comprimido.length, 20);
-    indice.writeUInt32LE(datos.length, 24); indice.writeUInt16LE(n.length, 28);
-    indice.writeUInt32LE(desplazamiento, 42);
-    locales.push(cabecera, n, comprimido); central.push(indice, n);
-    desplazamiento += 30 + n.length + comprimido.length;
-  }
-  const dir = Buffer.concat(central), fin = Buffer.alloc(22);
-  fin.writeUInt32LE(0x06054b50, 0); fin.writeUInt16LE(central.length / 2, 8); fin.writeUInt16LE(central.length / 2, 10);
-  fin.writeUInt32LE(dir.length, 12); fin.writeUInt32LE(desplazamiento, 16);
-  return Buffer.concat([...locales, dir, fin]);
-}
 const r = (texto, negrita) => `<w:r>${negrita ? '<w:rPr><w:b/></w:rPr>' : ''}<w:t xml:space="preserve">${texto}</w:t></w:r>`;
 const p = (...runs) => `<w:p w:rsidR="00A1">${runs.join('')}</w:p>`;
 const documento = (...parrafos) => `<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="x"><w:body>${parrafos.join('')}<w:sectPr/></w:body></w:document>`;

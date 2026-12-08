@@ -2,6 +2,7 @@ import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { PanelAdministracion } from './cuentas/Administracion';
 import { PaginaCuentas } from './cuentas/Pantallas';
 import { EditorCuestionario } from './cuestionarios/Editor';
+import { ImportarCuestionario } from './cuestionarios/Importar';
 import { ListaCuestionarios } from './cuestionarios/Lista';
 import { idCuestionario, navegar, resolverRuta, RUTA_INICIAL, type Ruta } from './rutas';
 
@@ -49,6 +50,8 @@ export function App() {
           <PanelAdministracion />
         ) : ruta.seccion === 'cuentas' ? (
           <PaginaCuentas key={ruta.pagina} pagina={ruta.pagina} />
+        ) : ruta.pagina === 'importar' ? (
+          <ImportarCuestionario />
         ) : idCuestionario(ruta) ? (
           <EditorCuestionario key={ruta.pagina} id={ruta.pagina} />
         ) : (
