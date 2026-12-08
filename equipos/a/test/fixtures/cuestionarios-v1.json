@@ -1,0 +1,35 @@
+{
+  "descripcion": "Cuestionario de referencia del contrato v1 (catálogo y snapshot) con los cinco tipos de pregunta, tal como lo envía el editor de M2.",
+  "token_servicio": "token-de-servicio-del-contrato-v1-equipo-a",
+  "docente_id": "6f1c2a4e-3b7d-4c8e-9a1f-2d3e4f5a6b7c",
+  "otro_docente_id": "0b9e8d7c-6a5f-4e3d-8c2b-1a0f9e8d7c6b",
+  "titulo": "Geografía y lengua del Ecuador",
+  "preguntas": [
+    {
+      "type": "SINGLE_CHOICE", "prompt": "¿Cuál es la capital del Ecuador?", "time_limit_seconds": 20,
+      "data": { "options": [{ "id": "o1", "text": "Guayaquil" }, { "id": "o2", "text": "Quito" }, { "id": "o3", "text": "Cuenca" }] },
+      "correct_answer": { "option_id": "o2" }
+    },
+    {
+      "type": "TRUE_FALSE", "prompt": "Las islas Galápagos pertenecen al Ecuador.", "time_limit_seconds": 10,
+      "data": {}, "correct_answer": { "value": true }
+    },
+    {
+      "type": "MULTIPLE_CHOICE", "prompt": "¿Qué ciudades están en la Sierra?", "time_limit_seconds": 30,
+      "data": { "options": [{ "id": "m1", "text": "Ambato" }, { "id": "m2", "text": "Manta" }, { "id": "m3", "text": "Riobamba" }, { "id": "m4", "text": "Esmeraldas" }] },
+      "correct_answer": { "option_ids": ["m1", "m3"] }
+    },
+    {
+      "type": "MATCHING", "prompt": "Relaciona cada provincia con su capital.", "time_limit_seconds": 45,
+      "data": {
+        "left": [{ "id": "i1", "text": "Pichincha" }, { "id": "i2", "text": "Azuay" }, { "id": "i3", "text": "Manabí" }],
+        "right": [{ "id": "d1", "text": "Cuenca" }, { "id": "d2", "text": "Portoviejo" }, { "id": "d3", "text": "Quito" }]
+      },
+      "correct_answer": { "pairs": [{ "left_id": "i1", "right_id": "d3" }, { "left_id": "i2", "right_id": "d1" }, { "left_id": "i3", "right_id": "d2" }] }
+    },
+    {
+      "type": "SHORT_ANSWER", "prompt": "Escribe el nombre del volcán más alto del Ecuador.", "time_limit_seconds": 60,
+      "data": {}, "correct_answer": { "accepted_answers": ["Chimborazo", "Volcán Chimborazo"] }
+    }
+  ]
+}

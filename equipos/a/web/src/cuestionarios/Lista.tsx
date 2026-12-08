@@ -32,6 +32,8 @@ export function ListaCuestionarios() {
           <input id="nuevo-titulo" value={titulo} maxLength={120} onChange={e => setTitulo(e.target.value)} /></div>
         <button type="submit" className="boton">Crear borrador</button>
       </form>
+      <p><a href="/cuestionarios/importar" onClick={e => { e.preventDefault(); navegar('/cuestionarios/importar'); }}>
+        Importar preguntas desde un archivo TXT, DOCX o PDF</a></p>
       {items === null && !aviso && <p role="status">Cargando cuestionarios…</p>}
       {items?.length === 0 && <p>Todavía no tienes cuestionarios.</p>}
       {items && <Catalogo items={items.filter(c => c.status === 'PUBLICADO')} />}
