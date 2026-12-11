@@ -82,3 +82,7 @@ Verificado: 10 pruebas unitarias, compilación y una prueba HTTP con simulador y
 ## B2 — rutas de desarrollo para estudiante
 
 Se conectaron rutas HTTP de ingreso, apertura de ronda por docente, vista de participante y envío de respuesta con sesiones y comprobaciones existentes. La apertura exige CSRF y rol activo; las rutas de participante usan un token independiente en Authorization. Permanecen deshabilitadas fuera de desarrollo. El límite de 300 solicitudes por dirección por minuto es local a una instancia y debe sustituirse antes de desplegar. La prueba HTTP con simulador y PostgreSQL temporal cubrió creación, ingreso, apertura, lectura sin soluciones, respuesta y duplicado; `npm run check` pasó 10 pruebas. Faltan cierre automático y eventos, controles y auditoría de moderación, puntuación, gateway y frontend. No se ha probado rendimiento ni un recorrido completo en navegador.
+
+## B2 — cierre automático en desarrollo
+
+M3 consulta cada segundo las rondas vencidas y cambia su estado a `ROUND_RANKING` usando el reloj de PostgreSQL y la misma fila de partida que bloquean las respuestas. El proceso reintenta tras errores y se inicia solo en desarrollo. Todavía no calcula ranking ni publica eventos; para producción requiere supervisión y observabilidad. Pasaron la compilación, 10 pruebas unitarias y una prueba con PostgreSQL temporal que cubre cierre prematuro, concurrencia y ejecución del temporizador.

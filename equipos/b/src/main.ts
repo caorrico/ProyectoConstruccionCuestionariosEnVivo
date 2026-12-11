@@ -11,6 +11,7 @@ import { joinRoom } from './rooms';
 import { openNextRound } from './rounds';
 import { participantView } from './participant-view';
 import { submitAnswer } from './answers';
+import { startRoundScheduler } from './round-scheduler';
 
 const service = process.env.SERVICE_NAME;
 if (!['m3', 'm4', 'm5'].includes(service ?? '')) throw new Error('SERVICE_NAME debe ser m3, m4 o m5');
@@ -89,5 +90,13 @@ class SessionController {
 }
 @Module({ controllers: service==='m3' ? [HealthController,SessionController] : [HealthController] })
 class AppModule {}
-async function main() { const app = await NestFactory.create(AppModule); app.enableShutdownHooks(); await app.listen(Number(process.env.PORT || 3000), '0.0.0.0'); }
+async function main() {
+ const app = await NestFactory.create(AppModule);
+ app.enableShutdownHooks();
+ await app.listen(Number(process.env.PORT || 3000), '0.0.0.0');
+ if (service === 'm3' && process.env.NODE_ENV === 'development') {
+  const stop = startRoundScheduler(pool);
+  app.getHttpServer().once('close', stop);
+ }
+}
 void main();
