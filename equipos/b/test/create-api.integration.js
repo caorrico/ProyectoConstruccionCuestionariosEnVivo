@@ -19,6 +19,9 @@ test('creación de sala de desarrollo exige identidad, origen y CSRF y no expone
   assert.deepEqual(Object.keys(data).sort((a,b)=>a.localeCompare(b)),['gameId','pin']); assert.match(data.pin,/^\d{6}$/); assert.equal(response.headers.get('cache-control'),'no-store');
   const saved=await pool.query('SELECT owner_id,snapshot FROM games WHERE id=$1',[gameId]); assert.equal(saved.rowCount,1); assert.equal(saved.rows[0].snapshot.questions.length,5);
   const join=await fetch(app+'/api/v1/games/join',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin:data.pin,nickname:'Alumna'})}); assert.equal(join.status,201); const player=await join.json(); assert.equal(player.gameId,gameId);
+  assert.equal((await fetch(`${app}/api/v1/games/${gameId}/teacher`)).status,401);
+  const roomView=await fetch(`${app}/api/v1/games/${gameId}/teacher`,{headers:{cookie}}); assert.equal(roomView.status,200);
+  const room=await roomView.json(); assert.equal(room.participants[0].nickname,'Alumna'); assert.ok(!JSON.stringify(room).includes('correct_answer'));
   const playerHeaders={authorization:'Bearer '+player.token};
   const waiting=await fetch(`${app}/api/v1/games/${gameId}/participant`,{headers:playerHeaders}); assert.equal((await waiting.json()).state,'WAITING');
   assert.equal((await fetch(`${app}/api/v1/games/${gameId}/participant`)).status,401);

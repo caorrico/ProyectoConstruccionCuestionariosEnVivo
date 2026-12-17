@@ -7,7 +7,7 @@ import { authorizeTeacherOrAdmin } from './identity';
 import { identityConfigFromEnv } from './identity-config';
 import { validCsrf } from './csrf';
 import { createRoomFromProvider } from './snapshot-provider';
-import { joinRoom } from './rooms';
+import { joinRoom, teacherRoomView } from './rooms';
 import { openNextRound } from './rounds';
 import { participantView } from './participant-view';
 import { submitAnswer } from './answers';
@@ -37,6 +37,14 @@ function participantToken(req:Request):string {
   const value=/^Bearer ([A-Za-z0-9_-]{43})$/.exec(req.header('authorization') ?? '');
   if(!value) throw new UnauthorizedException('Sesión no válida');
   return value[1];
+}
+async function teacher(req:Request) {
+ const cookies=(req.headers.cookie ?? '').split(';').map(x=>x.trim()).filter(x=>x.startsWith('cv_acceso='));
+ if(cookies.length!==1) throw new UnauthorizedException('Sesión no válida');
+ let config;
+ try { config=identityConfigFromEnv(process.env); } catch { throw new ServiceUnavailableException('Proveedor de identidad no configurado'); }
+ try { return await authorizeTeacherOrAdmin(cookies[0].slice('cv_acceso='.length),'DOCENTE',config); }
+ catch { throw new UnauthorizedException('Sesión no válida'); }
 }
 @Controller('api/v1/games')
 class SessionController {
@@ -74,6 +82,12 @@ class SessionController {
   @Get(':gameId/participant') @Header('Cache-Control','no-store') async view(@Req() req:Request, @Param('gameId') gameId:string) {
     developmentRequest(req); if(!validId(gameId)) throw new BadRequestException('Partida inválida');
     const token=participantToken(req); try { return await participantView(pool,gameId,token); } catch { throw new UnauthorizedException('Sesión no válida'); }
+  }
+  @Get(':gameId/teacher') @Header('Cache-Control','no-store') async teacherView(@Req() req:Request, @Param('gameId') gameId:string) {
+    developmentRequest(req);
+    if(!validId(gameId)) throw new BadRequestException('Partida inválida');
+    const principal=await teacher(req);
+    try { return await teacherRoomView(pool,principal,gameId); } catch { throw new BadRequestException('Partida no disponible'); }
   }
   @Post(':gameId/rounds/:roundId/answers') @Header('Cache-Control','no-store') async answer(@Req() req:Request, @Param('gameId') gameId:string, @Param('roundId') roundId:string, @Body() body:unknown) {
     developmentRequest(req); if(!validId(gameId) || !validId(roundId)) throw new BadRequestException('Ronda inválida');
