@@ -1,0 +1,72 @@
+Repaso de Construcción y Evolución del Software
+
+1. ¿Qué fase del ciclo de vida verifica que el sistema cumple los requisitos?
+A) Diseño
+*B) Pruebas
+C) Despliegue
+D) Mantenimiento
+Tiempo: 30
+
+2. ¿Qué tipo de prueba verifica una función o clase de forma aislada?
+A) Prueba de aceptación
+B) Prueba de integración
+C) Prueba unitaria
+D) Prueba de carga
+Respuesta: C
+
+3. ¿Qué herramienta realiza análisis estático de calidad del código?
+A) Docker
+B) SonarQube
+C) Postman
+D) Nginx
+Respuesta: B
+Tiempo: 25
+
+4. Selecciona las prácticas que forman parte de la integración continua.
+A) Compilar el proyecto en cada push
+B) Desplegar manualmente una vez al año
+C) Ejecutar las pruebas automatizadas
+D) Revisar el código mediante pull requests
+E) Evitar el control de versiones
+Respuesta: A, C, D
+Tiempo: 45
+
+5. En Git Flow, las nuevas funcionalidades se desarrollan en ramas feature.
+Respuesta: Verdadero
+
+6. El refactoring cambia el comportamiento externo del software.
+Respuesta: Falso
+Tiempo: 20
+
+7. ¿Qué comando de Git crea una etiqueta para marcar una versión?
+Respuesta: git tag | tag
+Tiempo: 40
+
+8. ¿Qué tipo de mantenimiento corrige defectos encontrados en producción?
+A) Adaptativo
+*B) Correctivo
+C) Perfectivo
+D) Preventivo
+
+9. ¿Qué archivo define los servicios de una aplicación en Docker Compose?
+A) Dockerfile
+B) package.json
+C) compose.yml
+D) .gitignore
+Respuesta: C
+Tiempo: 25
+
+10. Selecciona los atributos de calidad definidos en ISO/IEC 25010.
+A) Mantenibilidad
+B) Seguridad
+C) Precio de venta
+D) Eficiencia de desempeño
+Respuesta: A, B, D
+Tiempo: 45
+
+11. Una prueba de carga mide el comportamiento del sistema con muchos usuarios simultáneos.
+Respuesta: Verdadero
+
+12. ¿Cómo se llama la técnica que mejora la estructura del código sin cambiar su comportamiento?
+Respuesta: refactorización | refactoring
+Tiempo: 40

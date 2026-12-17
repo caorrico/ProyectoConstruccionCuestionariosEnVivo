@@ -1,0 +1,29 @@
+Título del cuestionario (la primera línea antes de la pregunta 1 es el título)
+
+1. Pregunta de opción única: marca la respuesta correcta con un asterisco al inicio.
+A) Primera opción
+*B) Opción correcta
+C) Tercera opción
+D) Cuarta opción
+Tiempo: 30
+
+2. Pregunta de opción única indicando la respuesta con una línea «Respuesta:».
+A) Primera opción
+B) Segunda opción
+C) Opción correcta
+Respuesta: C
+
+3. Pregunta de opción múltiple: entre 3 y 6 opciones y al menos 2 correctas.
+A) Opción correcta 1
+B) Opción incorrecta 1
+C) Opción correcta 2
+D) Opción incorrecta 2
+Respuesta: A, C
+Tiempo: 45
+
+4. Pregunta de verdadero o falso: sin opciones, solo la respuesta.
+Respuesta: Verdadero
+
+5. Pregunta de respuesta corta: escribe las respuestas aceptadas separadas por «|».
+Respuesta: respuesta | otra forma válida
+Tiempo: 40

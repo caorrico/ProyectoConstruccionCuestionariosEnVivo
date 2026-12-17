@@ -6,6 +6,7 @@ import { EditorPregunta } from './Editor';
 import { erroresGenerales, filasDe, LIMITE_MB, motivoVistaPrevia, moverFila, revisarArchivo, tituloDe } from './importacion';
 import type { Fila, ResultadoImportacion } from './importacion';
 import { nuevaPregunta, paraGuardar, type Pregunta } from './modelo';
+import { descargarPlantilla, PLANTILLA_TXT } from './plantilla';
 
 // RF-06: vista previa editable. Cada pregunta muestra la línea de origen y sus errores; Publicar
 // queda deshabilitado, con el motivo en texto, mientras haya errores o cambios sin revisar por M2.
@@ -96,7 +97,17 @@ export function ImportarCuestionario() {
       <div className="campo"><label htmlFor="archivo">Archivo</label>
         <input id="archivo" type="file" accept=".txt,.docx,.pdf" aria-describedby="ayuda-archivo"
           onChange={e => { setArchivo(e.target.files?.[0] ?? null); setAviso(null); }} /></div>
-      <button type="submit" className="boton" disabled={subiendo}>{subiendo ? 'Analizando el archivo…' : 'Ver vista previa'}</button>
+      <div className="acciones">
+        <button type="submit" className="boton" disabled={subiendo}>{subiendo ? 'Analizando el archivo…' : 'Ver vista previa'}</button>
+        <button type="button" className="boton boton-secundario" onClick={descargarPlantilla}>Descargar plantilla TXT</button>
+      </div>
+      <details className="plantilla">
+        <summary>Ver el formato de la plantilla</summary>
+        <p>Numera cada pregunta («1.», «2.», …), escribe las opciones con «A)» a «F)» y marca la correcta con «*» o con una
+          línea «Respuesta:». Sin opciones, «Respuesta: Verdadero» o «Falso» crea una pregunta de verdadero o falso y cualquier
+          otro texto, una de respuesta corta. «Tiempo: 30» es opcional (de 5 a 120 segundos; 20 por defecto).</p>
+        <pre tabIndex={0} aria-label="Ejemplo de plantilla">{PLANTILLA_TXT}</pre>
+      </details>
     </form>
   );
 }
