@@ -229,3 +229,10 @@ main#contenido { flex: 1; width: 100%; max-width: 72rem; margin: 0 auto; padding
 input[type='file'] { font: inherit; padding: .9rem; border: 2px dashed var(--borde-fuerte); border-radius: var(--radio); background: var(--superficie-2); width: 100%; cursor: pointer; }
 .navegacion a, .navegacion button.enlace-nav { white-space: nowrap; }
 @media (max-width: 859px) { .acceso { min-height: 0; } .acceso-marca { flex-direction: row; align-items: center; } }
+
+/* Plantilla de importación (RF-05) */
+.plantilla { margin-top: 1rem; border: 1px solid var(--borde, #e2dfee); border-radius: 12px; background: var(--superficie, #fff); }
+.plantilla summary { cursor: pointer; padding: .75rem 1rem; font-weight: 600; color: var(--primario); }
+.plantilla > p { margin: 0 1rem .75rem; }
+.plantilla pre { margin: 0 1rem 1rem; padding: .75rem 1rem; max-height: 22rem; overflow: auto; white-space: pre-wrap;
+  background: var(--fondo, #f4f3fa); border-radius: 8px; font-size: .875rem; line-height: 1.45; }
