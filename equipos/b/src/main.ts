@@ -3,6 +3,7 @@ import { BadRequestException, Body, Controller, ForbiddenException, Get, Header,
 import { NestFactory } from '@nestjs/core';
 import type { Request } from 'express';
 import { Pool } from 'pg';
+import { createHash } from 'node:crypto';
 import { authorizeTeacherOrAdmin } from './identity';
 import { identityConfigFromEnv } from './identity-config';
 import { validCsrf } from './csrf';
@@ -30,7 +31,10 @@ function localLimit(key:string): void {
 }
 function developmentRequest(req:Request): void {
   if(process.env.NODE_ENV!=='development') throw new ServiceUnavailableException('Partidas no disponibles en este entorno');
-  localLimit(req.socket.remoteAddress ?? 'desconocido');
+  const auth=req.header('authorization') ?? '';
+  const participant=/^Bearer [A-Za-z0-9_-]{43}$/.test(auth);
+  const key=participant ? 'session:'+createHash('sha256').update(auth).digest('hex') : 'ip:'+(req.socket.remoteAddress ?? 'desconocido');
+  localLimit(key);
 }
 function validId(id:string):boolean { return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id); }
 function participantToken(req:Request):string {
