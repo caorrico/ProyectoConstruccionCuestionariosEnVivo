@@ -45,3 +45,11 @@ if (-not (Test-Path node_modules)) { npm install --no-audit --no-fund | Out-Null
 npx eslint . -f json -o evidencias/eslint.json
 npx eslint . *> evidencias/eslint.txt
 Get-Content evidencias/eslint.txt -Tail 5
+
+# PowerShell 5 guarda la salida redirigida en UTF-16 y decora el primer mensaje de stderr: se normaliza a UTF-8.
+$utf8 = New-Object Text.UTF8Encoding $false
+foreach ($f in Get-ChildItem evidencias -Filter *.txt) {
+  $lineas = Get-Content $f.FullName | Where-Object { $_ -notmatch 'NativeCommandError|CategoryInfo|^\s*\+ |^En l.nea:|^At line:|^docker :|^node\.exe :' }
+  [IO.File]::WriteAllLines($f.FullName, [string[]]$lineas, $utf8)
+}
+
