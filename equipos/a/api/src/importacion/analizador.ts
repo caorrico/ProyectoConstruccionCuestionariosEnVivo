@@ -43,7 +43,7 @@ function mismasLetras(a: string[], b: string[]): boolean {
 }
 
 export function analizarTexto(texto: string): ResultadoImportacion {
-  return analizarLineas(texto.replace(/^﻿/, '').split(/\r\n|\r|\n/).map(t => ({ texto: t })));
+  return analizarLineas(texto.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/).map(t => ({ texto: t })));
 }
 
 export function analizarLineas(lineas: Linea[]): ResultadoImportacion {

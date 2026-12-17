@@ -18,7 +18,7 @@ const GENERICO: Record<number, string> = {
   503: 'El servicio no está disponible en este momento. Inténtalo de nuevo en unos segundos.',
 };
 
-export async function api<T = any>(path: string, options: { method?: string; body?: unknown; token?: string } = {}): Promise<T> {
+export async function api<T = unknown>(path: string, options: { method?: string; body?: unknown; token?: string } = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
   if (options.token) headers.Authorization = `Bearer ${options.token}`;

@@ -2,6 +2,7 @@
 // Recorrido real del sistema con navegador (Playwright + Google Chrome instalado) que guarda capturas de
 // escritorio y celular en evidencias/capturas. Requiere el sistema levantado (iniciar.ps1) y `npm install`.
 //   node scripts/capturas.mjs --url http://192.168.1.120:8080
+/* global window, document */
 import { chromium } from 'playwright-core';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
