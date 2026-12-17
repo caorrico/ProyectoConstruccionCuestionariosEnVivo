@@ -9,6 +9,7 @@ const proxy = {
   '/api/v1/auth': m1,
   '/api/v1/accounts': m1,
   '/api/v1/quizzes': m2,
+  '/api/v1/games': process.env.M3_URL ?? 'http://localhost:3202',
 };
 
 export default defineConfig({
