@@ -1,0 +1,83 @@
+En C:\Users\camil\Documents\Codex\2026-11-21\new-chat-2\proyecto\scripts\pruebas.ps1: 37 Carácter: 1
+ 
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+Aplicada m3/001_games.sql
+Aplicada m3/002_participant_sessions.sql
+Aplicada m3/003_session_expiry.sql
+Aplicada m3/004_immutable_snapshot.sql
+Aplicada m3/005_scoring_delivery.sql
+Aplicada m3/006_operations.sql
+Aplicada m4/001_results.sql
+Aplicada m4/002_round_metadata.sql
+Aplicada m5/001_audit.sql
+Ô£ö valida doble env├¡o y origen configurado sin aceptar cookies ambiguas (6.109163ms)
+Ô£ö califica los cinco tipos con coincidencia exacta y sin puntaje parcial (6.674166ms)
+Ô£ö usa el reloj del servidor y no punt├║a ausencia, error ni respuesta tard├¡a (4.333374ms)
+Ô£ö la configuraci├│n de A requiere URLs y credencial de servicio v├ílida (5.153385ms)
+Ô£ö comprueba firma, claims y acceso efectivo antes de autorizar (197.322656ms)
+Ô£ö proveedor simulado respeta identidad, acceso interno y snapshot (398.743272ms)
+Ô£ö simulador rechaza production (110.245914ms)
+Ô£ö simulador rechaza staging (107.90876ms)
+Ô£ö deriva el propietario autenticado y no expone el snapshot al crear sala (122.573568ms)
+Ô£ö rechaza proveedor no disponible, credenciales inv├ílidas, propietario o tipos incorrectos (12.535609ms)
+Ô£ö valida cinco tipos y no expone soluciones ni metadatos (16.518088ms)
+Ô£ö rechaza propietario, tipos y soluciones inv├ílidos (8.151169ms)
+Ôä╣ tests 12
+Ôä╣ suites 0
+Ôä╣ pass 12
+Ôä╣ fail 0
+Ôä╣ cancelled 0
+Ôä╣ skipped 0
+Ôä╣ todo 0
+Ôä╣ duration_ms 888.784631
+Ôä╣ start of coverage report
+Ôä╣ -------------------------------------------------------------------------------------------------------
+Ôä╣ file                       | line % | branch % | funcs % | uncovered lines
+Ôä╣ -------------------------------------------------------------------------------------------------------
+Ôä╣ dist                       |        |          |         | 
+Ôä╣  csrf.js                   |  68.25 |    86.67 |   83.33 | 19-20 25-42
+Ôä╣  events.js                 |  22.92 |    60.00 |   66.67 | 22-95
+Ôä╣  grading.js                | 100.00 |    85.71 |  100.00 | 
+Ôä╣  identity-config.js        | 100.00 |   100.00 |  100.00 | 
+Ôä╣  identity.js               | 100.00 |    75.86 |  100.00 | 
+Ôä╣  reveal.js                 |  16.67 |   100.00 |    0.00 | 5-8 13-48
+Ôä╣  rooms.js                  |  22.09 |    50.00 |   22.22 | 21-27 41-44 46 48-83 85-130 132-139 141-172
+Ôä╣  snapshot-provider.js      | 100.00 |    96.67 |  100.00 | 
+Ôä╣  snapshot.js               | 100.00 |    89.23 |  100.00 | 
+Ôä╣ simulator                  |        |          |         | 
+Ôä╣  server.js                 |  14.71 |    25.00 |    0.00 | 4 6-33
+Ôä╣ test                       |        |          |         | 
+Ôä╣  csrf.test.js              | 100.00 |   100.00 |  100.00 | 
+Ôä╣  grading.test.js           | 100.00 |   100.00 |  100.00 | 
+Ôä╣  identity-config.test.js   | 100.00 |   100.00 |  100.00 | 
+Ôä╣  identity.test.js          | 100.00 |   100.00 |  100.00 | 
+Ôä╣  simulator.test.js         | 100.00 |   100.00 |  100.00 | 
+Ôä╣  snapshot-provider.test.js | 100.00 |   100.00 |  100.00 | 
+Ôä╣  snapshot.test.js          | 100.00 |   100.00 |  100.00 | 
+Ôä╣ -------------------------------------------------------------------------------------------------------
+Ôä╣ all files                  |  65.38 |    87.58 |   84.96 | 
+Ôä╣ -------------------------------------------------------------------------------------------------------
+Ôä╣ end of coverage report
+Ô£ö valida respuestas de cinco tipos sin calificar durante la ronda (333.693431ms)
+Ô£ö el cierre respeta el reloj, la propiedad y los cierres simult├íneos (215.446168ms)
+Ô£ö creaci├│n de sala de desarrollo exige identidad, origen y CSRF y no expone snapshot (3397.019192ms)
+Ô£ö partida completa con 30 jugadores: eventos Ôëñ 1 s, puntaje en el servidor, reporte y cierre administrativo (8837.256997ms)
+Ô£ö solo el propietario modera la sala, la expulsi├│n impide jugar y todo queda auditado (157.70171ms)
+Ô£ö reconecta sin revelar respuestas, muestra la soluci├│n solo al cerrar y cierra cuando todos responden (197.130629ms)
+Ô£ö salas serializan ingreso concurrente y evitan apodos repetidos (693.660488ms)
+Ô£ö apertura concurrente usa reloj de servidor y protege propiedad y soluci├│n (334.884763ms)
+Ô£ö entrega resultados de una ronda cerrada de forma idempotente y finaliza sin PIN (252.671481ms)
+Ô£ö reconexi├│n comprueba secreto, vencimiento y expulsi├│n sin revelar soluciones (137.853854ms)
+Ô£ö crea partida con snapshot del proveedor y bloquea su alteraci├│n (569.959248ms)
+Ô£ö consume el snapshot del simulador con identidad efectiva y credencial de servicio (326.576689ms)
+Ôä╣ tests 12
+Ôä╣ suites 0
+Ôä╣ pass 12
+Ôä╣ fail 0
+Ôä╣ cancelled 0
+Ôä╣ skipped 0
+Ôä╣ todo 0
+Ôä╣ duration_ms 22043.971318

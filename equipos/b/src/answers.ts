@@ -2,6 +2,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
 import { Question, validateSnapshot } from './snapshot';
 import { RoomError } from './rooms';
+import { notifyGame } from './events';
+import { closeOpenRound } from './rounds';
 type Obj = Record<string, unknown>;
 function object(value: unknown): Obj | null { return value && typeof value==='object' && !Array.isArray(value) ? value as Obj : null; }
 function ids(value: unknown): string[] { return Array.isArray(value) ? value.map(x=>object(x)?.id).filter((x): x is string => typeof x==='string') : []; }
@@ -32,6 +34,10 @@ export async function submitAnswer(pool: Pool, gameId: string, roundId: string, 
   if(!q || !validAnswer(q,answer)) throw new RoomError('Respuesta inválida');
   const inserted=await client.query("INSERT INTO answers(id,game_id,round_id,participant_id,answer,received_at) SELECT $1,$2,$3,$4,$5,t FROM rounds r CROSS JOIN (SELECT clock_timestamp() AS t) c WHERE r.id=$3 AND r.game_id=$2 AND t >= r.opens_at AND t < r.closes_at ON CONFLICT (round_id,participant_id) DO NOTHING RETURNING id",[randomUUID(),gameId,roundId,p.rows[0].id,JSON.stringify(answer)]);
   if(!inserted.rowCount) throw new RoomError('Respuesta tardía o ya recibida');
+  // When every active player has answered the question closes early; scores still use the configured time.
+  const pending=await client.query('SELECT count(*)::int AS n FROM participants p WHERE p.game_id=$1 AND p.expelled_at IS NULL AND NOT EXISTS (SELECT 1 FROM answers a WHERE a.round_id=$2 AND a.participant_id=p.id)',[gameId,roundId]);
+  if(pending.rows[0].n===0) await closeOpenRound(client,gameId,null);
+  else await notifyGame(client,gameId,'teacher');
   await client.query('COMMIT'); return {accepted:true};
  } catch(error) { await client.query('ROLLBACK'); throw error; } finally { client.release(); }
 }

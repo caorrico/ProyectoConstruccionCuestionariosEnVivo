@@ -32,7 +32,7 @@ export class ServicioGuard implements CanActivate {
 }
 
 type Estado = 'ACTIVA' | 'PENDIENTE' | 'SIN_VERIFICAR' | 'RECHAZADA' | 'SUSPENDIDA';
-export interface AccesoCuenta { user_id: string; status: Estado; roles: string[] }
+export interface AccesoCuenta { user_id: string; status: Estado; roles: string[]; name?: string; email?: string }
 
 const UUID_404 = new ParseUUIDPipe({ errorHttpStatusCode: 404 });
 
@@ -47,14 +47,16 @@ export class AccesoInternoController {
   @Get(':id/access')
   @Header('Cache-Control', 'no-store')
   async acceso(@Param('id', UUID_404) id: string): Promise<AccesoCuenta> {
-    const { rows } = await this.pool.query<{ id: string; estado: Estado; roles: string[] | null }>(
-      `SELECT u.id, u.estado, array_remove(array_agg(r.rol ORDER BY r.rol), NULL) AS roles
-       FROM usuarios u LEFT JOIN usuario_roles r ON r.usuario_id = u.id
+    // name y email son campos aditivos (compatibles con v1) para mostrar al docente en el monitoreo.
+    const { rows } = await this.pool.query<{ id: string; estado: Estado; roles: string[] | null; nombre_docente?: string; correo_docente?: string }>(
+      `SELECT u.id, u.estado, array_remove(array_agg(r.rol ORDER BY r.rol), NULL) AS roles,
+              min(p.nombres || ' ' || p.apellidos) AS nombre_docente, min(u.correo) AS correo_docente
+       FROM usuarios u LEFT JOIN usuario_roles r ON r.usuario_id = u.id LEFT JOIN personas p ON p.id = u.persona_id
        WHERE u.id = $1 GROUP BY u.id, u.estado`,
       [id],
     );
     const fila = rows[0];
     if (!fila) throw new NotFoundException('No existe una cuenta con ese identificador');
-    return { user_id: fila.id, status: fila.estado, roles: fila.roles ?? [] };
+    return { user_id: fila.id, status: fila.estado, roles: fila.roles ?? [], ...(fila.nombre_docente ? { name: fila.nombre_docente } : {}), ...(fila.correo_docente ? { email: fila.correo_docente } : {}) };
   }
 }

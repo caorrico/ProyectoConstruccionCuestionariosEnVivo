@@ -19,11 +19,18 @@ test('creación de sala de desarrollo exige identidad, origen y CSRF y no expone
   assert.deepEqual(Object.keys(data).sort((a,b)=>a.localeCompare(b)),['gameId','pin']); assert.match(data.pin,/^\d{6}$/); assert.equal(response.headers.get('cache-control'),'no-store');
   const saved=await pool.query('SELECT owner_id,snapshot FROM games WHERE id=$1',[gameId]); assert.equal(saved.rowCount,1); assert.equal(saved.rows[0].snapshot.questions.length,5);
   const join=await fetch(app+'/api/v1/games/join',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin:data.pin,nickname:'Alumna'})}); assert.equal(join.status,201); const player=await join.json(); assert.equal(player.gameId,gameId);
+  const classmates=await Promise.all(Array.from({length:29},(_,i)=>fetch(app+'/api/v1/games/join',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin:data.pin,nickname:'Alumno'+i})}).then(r=>r.json())));
+  assert.equal(classmates.filter(p=>typeof p.token==='string').length,29);
+  assert.equal((await fetch(`${app}/api/v1/games/${gameId}/teacher`)).status,401);
+  const roomView=await fetch(`${app}/api/v1/games/${gameId}/teacher`,{headers:{cookie}}); assert.equal(roomView.status,200);
+  const room=await roomView.json(); assert.equal(room.participants[0].nickname,'Alumna'); assert.ok(!JSON.stringify(room).includes('correct_answer'));
   const playerHeaders={authorization:'Bearer '+player.token};
   const waiting=await fetch(`${app}/api/v1/games/${gameId}/participant`,{headers:playerHeaders}); assert.equal((await waiting.json()).state,'WAITING');
   assert.equal((await fetch(`${app}/api/v1/games/${gameId}/participant`)).status,401);
   const open=await fetch(`${app}/api/v1/games/${gameId}/rounds`,{method:'POST',headers:{cookie,origin,'x-csrf-token':csrf}}); assert.equal(open.status,201); const round=await open.json(); assert.ok(!JSON.stringify(round).includes('correct_answer'));
   const current=await fetch(`${app}/api/v1/games/${gameId}/participant`,{headers:playerHeaders}); assert.ok(!JSON.stringify(await current.json()).includes('correct_answer'));
+  const polls=await Promise.all([player,...classmates].flatMap(p=>Array.from({length:11},()=>fetch(`${app}/api/v1/games/${gameId}/participant`,{headers:{authorization:'Bearer '+p.token}}))));
+  assert.ok(polls.every(r=>r.status===200),'El sondeo de sesiones distintas no debe agotar un límite compartido');
   const answer=()=>fetch(`${app}/api/v1/games/${gameId}/rounds/${round.roundId}/answers`,{method:'POST',headers:{...playerHeaders,'content-type':'application/json'},body:JSON.stringify({option_id:'a'})});
   assert.equal((await answer()).status,201); assert.equal((await answer()).status,400);
 

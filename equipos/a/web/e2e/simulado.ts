@@ -2,6 +2,8 @@ import type { Page, Route } from '@playwright/test';
 
 // M1 y M2 simulados en memoria con page.route, con los formatos de la API: navegador real sin Docker.
 type Cuenta = { user_id: string; nombres: string; apellidos: string; correo: string; status: string; created_at: string };
+// Datos simulados de prueba: el contenido de cada pregunta varía según el tipo.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Cuestionario = { quiz_id: string; title: string; status: string; updated_at: string; questions: Record<string, any>[] };
 
 export const ID_CUESTIONARIO = '7d0e8a52-3f4b-4c1e-9a6d-2b5c8e1f0a11';
@@ -30,7 +32,7 @@ const responder = (route: Route, status: number, cuerpo: unknown) =>
 export async function simularServicios(page: Page, inicial: { cuentas?: Cuenta[]; roles?: string[] } = {}) {
   const cuentas = inicial.cuentas ?? [];
   const cuestionarios: Cuestionario[] = [];
-  const escrituras: { ruta: string; csrf: string | null; cuerpo: any }[] = [];
+  const escrituras: { ruta: string; csrf: string | null; cuerpo: unknown }[] = [];
   const detalle = (q: Cuestionario) => ({ ...q, validation: validar(q) });
 
   await page.route('**/api/v1/**', async route => {
@@ -63,7 +65,7 @@ export async function simularServicios(page: Page, inicial: { cuentas?: Cuenta[]
       }
       if (searchParams.get('status') === 'PUBLICADO')
         return responder(route, 200, { items: cuestionarios.filter(q => q.status === 'PUBLICADO').map(({ quiz_id, title }) => ({ quiz_id, title })) });
-      return responder(route, 200, { items: cuestionarios.map(({ questions, ...resumen }) => resumen) });
+      return responder(route, 200, { items: cuestionarios.map(({ questions: _preguntas, ...resumen }) => resumen) });
     }
     const quiz = pathname.match(/^\/api\/v1\/quizzes\/([\w-]+)(?:\/(publish|archive|copy))?$/);
     const q = quiz && cuestionarios.find(x => x.quiz_id === quiz[1]);

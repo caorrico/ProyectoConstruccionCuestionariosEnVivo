@@ -1,0 +1,158 @@
+# Cuestionarios en Vivo · composición integrada para uso local y en la red del aula (LAN).
+# Arranque: ./iniciar.ps1 (Windows) o ./iniciar.sh (Linux/macOS); generan .env con claves aleatorias.
+# Microservicios: M1 Cuentas, M2 Cuestionarios (equipo A) · M3 Partidas, M4 Puntaje, M5 Administración (equipo B).
+name: cuestionarios-en-vivo
+x-node: &node
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/health >/dev/null || exit 1"]
+    interval: 10s
+    timeout: 3s
+    retries: 12
+    start_period: 20s
+
+services:
+  a-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Ejecute iniciar.ps1 o iniciar.sh para crear .env}
+      m1_PASSWORD: ${m1_PASSWORD:?Defina m1_PASSWORD}
+      m2_PASSWORD: ${m2_PASSWORD:?Defina m2_PASSWORD}
+    volumes:
+      - datos-a:/var/lib/postgresql/data
+      - ./equipos/a/db/init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  b-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    command: ["postgres", "-c", "max_connections=200"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD}
+      m3_PASSWORD: ${m3_PASSWORD:?Defina m3_PASSWORD}
+      m4_PASSWORD: ${m4_PASSWORD:?Defina m4_PASSWORD}
+      m5_PASSWORD: ${m5_PASSWORD:?Defina m5_PASSWORD}
+    volumes:
+      - datos-b:/var/lib/postgresql/data
+      - ./equipos/b/db/init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # Buzón local: recibe los correos de verificación y recuperación (solo en este equipo).
+  mailpit:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    ports: ["127.0.0.1:${MAILPIT_PORT:-8125}:8025"]
+
+  a-m1:
+    <<: *node
+    build: ./equipos/a/api
+    environment:
+      NODE_ENV: development
+      SERVICE_NAME: m1
+      DATABASE_URL: postgres://m1:${m1_PASSWORD}@a-db:5432/m1
+      SMTP_URL: smtp://mailpit:1025
+      SMTP_SIN_TLS: "true"
+      APP_BASE_URL: ${PUBLIC_ORIGIN:?Defina PUBLIC_ORIGIN}
+      SEED_DEMO: "true"
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:?Defina SEED_ADMIN_PASSWORD}
+      SEED_DOCENTE_PASSWORD: ${SEED_DOCENTE_PASSWORD:?Defina SEED_DOCENTE_PASSWORD}
+      JWT_ISSUER: http://a-m1:3000
+      JWT_AUDIENCE: cuestionarios-a,cuestionarios-b
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:-}
+      JWT_TTL_SECONDS: "1800"
+      COOKIE_SECURE: "false"
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Defina SERVICE_TOKEN}
+    command: ["sh", "-c", "node dist/migrate.js && node dist/main.js"]
+    depends_on:
+      a-db: {condition: service_healthy}
+      mailpit: {condition: service_started}
+
+  a-m2:
+    <<: *node
+    build: ./equipos/a/api
+    environment:
+      NODE_ENV: development
+      SERVICE_NAME: m2
+      DATABASE_URL: postgres://m2:${m2_PASSWORD}@a-db:5432/m2
+      M1_URL: http://a-m1:3000
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Defina SERVICE_TOKEN}
+      JWT_ISSUER: http://a-m1:3000
+      JWT_AUDIENCE: cuestionarios-a
+    command: ["sh", "-c", "node dist/migrate.js && node dist/main.js"]
+    depends_on:
+      a-db: {condition: service_healthy}
+      a-m1: {condition: service_healthy}
+
+  b-m3: &b-service
+    <<: *node
+    build: ./equipos/b
+    environment: &b-env
+      NODE_ENV: development
+      SERVICE_NAME: m3
+      DATABASE_URL: postgres://m3:${m3_PASSWORD}@b-db:5432/m3
+      DB_POOL_MAX: "30"
+      A_JWKS_URL: http://a-m1:3000/api/v1/auth/jwks
+      A_ACCOUNTS_URL: http://a-m1:3000/internal/v1/accounts
+      A_JWT_ISSUER: http://a-m1:3000
+      A_JWT_AUDIENCE: cuestionarios-b
+      A_QUIZZES_URL: http://a-m2:3000/internal/v1/quizzes
+      A_SERVICE_TOKEN: ${SERVICE_TOKEN:?Defina SERVICE_TOKEN}
+      B_PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Defina PUBLIC_ORIGIN}
+      B_ALLOW_LAN_ORIGINS: "true"
+      TRUST_PROXY: "true"
+      PUBLIC_JOIN_URL: ${PUBLIC_JOIN_URL:-}
+      B_INTERNAL_TOKEN: ${B_INTERNAL_TOKEN:?Defina B_INTERNAL_TOKEN}
+      M4_INTERNAL_URL: http://b-m4:3000
+      RETENTION_DAYS: "180"
+    command: ["sh", "-c", "node dist/migrate.js && node dist/main.js"]
+    depends_on:
+      b-db: {condition: service_healthy}
+      a-m1: {condition: service_healthy}
+      a-m2: {condition: service_healthy}
+
+  b-m4:
+    <<: *b-service
+    environment:
+      NODE_ENV: development
+      SERVICE_NAME: m4
+      DATABASE_URL: postgres://m4:${m4_PASSWORD}@b-db:5432/m4
+      M3_INTERNAL_URL: http://b-m3:3000
+      B_INTERNAL_TOKEN: ${B_INTERNAL_TOKEN:?Defina B_INTERNAL_TOKEN}
+      RETENTION_DAYS: "180"
+    depends_on:
+      b-db: {condition: service_healthy}
+
+  b-m5:
+    <<: *b-service
+    environment:
+      <<: *b-env
+      SERVICE_NAME: m5
+      DATABASE_URL: postgres://m5:${m5_PASSWORD}@b-db:5432/m5
+      M3_INTERNAL_URL: http://b-m3:3000
+
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    restart: unless-stopped
+    ports: ["${GATEWAY_HOST:-0.0.0.0}:${GATEWAY_PORT:-8080}:8080"]
+    depends_on:
+      a-m1: {condition: service_healthy}
+      a-m2: {condition: service_healthy}
+      b-m3: {condition: service_healthy}
+      b-m5: {condition: service_started}
+
+volumes:
+  datos-a:
+  datos-b:

@@ -6,7 +6,7 @@ const snapshot={quiz_id:quiz,owner_id:owner,version_id:'bbbbbbbb-bbbb-4bbb-8bbb-
 test('deriva el propietario autenticado y no expone el snapshot al crear sala',async()=>{
  const old=global.fetch; let captured,inserted;
  global.fetch=async(url,options)=>{captured={url:String(url),options}; return Response.json(snapshot);};
- const pool={query:async(sql,params)=>{inserted={sql,params}; return {rowCount:1};}};
+ const pool={query:async(sql,params)=>{if(sql.startsWith('INSERT INTO games')) inserted={sql,params}; return {rowCount:1};}};
  try {
   const room=await createRoomFromProvider(pool,principal,quiz,config);
   assert.match(captured.url,/\/internal\/v1\/quizzes\/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\/published-snapshot\?owner_id=11111111-1111-4111-8111-111111111111$/);

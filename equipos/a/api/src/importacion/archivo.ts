@@ -60,6 +60,8 @@ export function decodificarTexto(b: Buffer): string {
     try { texto = new TextDecoder('utf-8', { fatal: true }).decode(b); }
     catch { texto = new TextDecoder('windows-1252').decode(b); }
   }
+  // Detectar bytes de control es el objetivo de esta expresión (archivo binario renombrado, RNF-03).
+  // eslint-disable-next-line no-control-regex
   if (/[\u0000-\u0008\u000B\u000E-\u001F\u007F]/.test(texto)) {
     throw new ErrorImportacion('ARCHIVO_CORRUPTO', 'El archivo contiene datos binarios; no es un texto válido');
   }

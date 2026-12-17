@@ -2,7 +2,7 @@ import { createPublicKey, verify } from 'node:crypto';
 
 export type PrivilegedRole = 'DOCENTE' | 'ADMINISTRADOR';
 export interface IdentityConfig { jwksUrl: string; accountsUrl: string; issuer: string; audience: string; serviceToken: string; }
-export interface Principal { userId: string; roles: PrivilegedRole[]; }
+export interface Principal { userId: string; roles: PrivilegedRole[]; name?: string; email?: string; }
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const roles = new Set<PrivilegedRole>(['DOCENTE', 'ADMINISTRADOR']);
 
@@ -45,6 +45,8 @@ export async function authorizeTeacherOrAdmin(token: string, required: Privilege
     if (!verify('RSA-SHA256', Buffer.from(`${encodedHeader}.${encodedClaims}`), publicKey, Buffer.from(encodedSignature, 'base64url'))) throw new IdentityError();
     const access = await getJson(`${config.accountsUrl.replace(/\/$/, '')}/${encodeURIComponent(claims.sub)}/access`, { authorization: `Bearer ${config.serviceToken}` });
     if (access.user_id !== claims.sub || access.status !== 'ACTIVA' || !Array.isArray(access.roles) || !access.roles.includes(required)) throw new IdentityError();
-    return { userId: claims.sub, roles: access.roles.filter((role: unknown): role is PrivilegedRole => typeof role === 'string' && roles.has(role as PrivilegedRole)) };
+    const name = typeof access.name === 'string' && access.name.length <= 200 ? access.name : undefined;
+    const email = typeof access.email === 'string' && access.email.length <= 254 ? access.email : undefined;
+    return { userId: claims.sub, roles: access.roles.filter((role: unknown): role is PrivilegedRole => typeof role === 'string' && roles.has(role as PrivilegedRole)), ...(name ? { name } : {}), ...(email ? { email } : {}) };
   } catch { throw new IdentityError(); }
 }

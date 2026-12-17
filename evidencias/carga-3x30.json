@@ -1,0 +1,226 @@
+{
+  "fecha": "2026-12-17T06:32:09.500Z",
+  "base": "http://192.168.1.120:8080",
+  "partidas": 3,
+  "jugadoresPorPartida": 30,
+  "duracionSegundos": 52,
+  "p95GlobalMs": 274,
+  "erroresTotales": 0,
+  "cumpleRNF01": true,
+  "cumpleCapacidad": true,
+  "resultados": [
+    {
+      "gameId": "6ef28407-851c-4fee-b244-6d72fd746366",
+      "pin": "393495",
+      "jugadores": 30,
+      "salaLlenaAlJugador31": true,
+      "respuestas": 360,
+      "errores": 0,
+      "participacion": 100,
+      "latenciaMs": {
+        "muestras": 360,
+        "p50": 79,
+        "p95": 232,
+        "max": 266
+      },
+      "podio": [
+        "1. Bot1_18 (6657)",
+        "2. Bot1_26 (4812)",
+        "3. Bot1_14 (4787)"
+      ],
+      "reporte": [
+        {
+          "pregunta": 1,
+          "acierto": 20
+        },
+        {
+          "pregunta": 2,
+          "acierto": 26.67
+        },
+        {
+          "pregunta": 3,
+          "acierto": 26.67
+        },
+        {
+          "pregunta": 4,
+          "acierto": 33.33
+        },
+        {
+          "pregunta": 5,
+          "acierto": 20
+        },
+        {
+          "pregunta": 6,
+          "acierto": 16.67
+        },
+        {
+          "pregunta": 7,
+          "acierto": 20
+        },
+        {
+          "pregunta": 8,
+          "acierto": 13.33
+        },
+        {
+          "pregunta": 9,
+          "acierto": 13.33
+        },
+        {
+          "pregunta": 10,
+          "acierto": 20
+        },
+        {
+          "pregunta": 11,
+          "acierto": 66.67
+        },
+        {
+          "pregunta": 12,
+          "acierto": 100
+        }
+      ],
+      "estudianteVePodio": true
+    },
+    {
+      "gameId": "eb6e6343-ca7f-4880-881b-55065b2a440b",
+      "pin": "103506",
+      "jugadores": 30,
+      "salaLlenaAlJugador31": true,
+      "respuestas": 360,
+      "errores": 0,
+      "participacion": 100,
+      "latenciaMs": {
+        "muestras": 360,
+        "p50": 86,
+        "p95": 274,
+        "max": 338
+      },
+      "podio": [
+        "1. Bot2_03 (7464)",
+        "2. Bot2_22 (6708)",
+        "3. Bot2_10 (6676)"
+      ],
+      "reporte": [
+        {
+          "pregunta": 1,
+          "acierto": 40
+        },
+        {
+          "pregunta": 2,
+          "acierto": 33.33
+        },
+        {
+          "pregunta": 3,
+          "acierto": 23.33
+        },
+        {
+          "pregunta": 4,
+          "acierto": 6.67
+        },
+        {
+          "pregunta": 5,
+          "acierto": 30
+        },
+        {
+          "pregunta": 6,
+          "acierto": 26.67
+        },
+        {
+          "pregunta": 7,
+          "acierto": 23.33
+        },
+        {
+          "pregunta": 8,
+          "acierto": 26.67
+        },
+        {
+          "pregunta": 9,
+          "acierto": 20
+        },
+        {
+          "pregunta": 10,
+          "acierto": 26.67
+        },
+        {
+          "pregunta": 11,
+          "acierto": 53.33
+        },
+        {
+          "pregunta": 12,
+          "acierto": 100
+        }
+      ],
+      "estudianteVePodio": true
+    },
+    {
+      "gameId": "1496e68e-8af4-465b-9ece-dce5ced0e07e",
+      "pin": "688258",
+      "jugadores": 30,
+      "salaLlenaAlJugador31": true,
+      "respuestas": 360,
+      "errores": 0,
+      "participacion": 100,
+      "latenciaMs": {
+        "muestras": 360,
+        "p50": 82,
+        "p95": 158,
+        "max": 176
+      },
+      "podio": [
+        "1. Bot3_18 (6603)",
+        "2. Bot3_13 (6597)",
+        "3. Bot3_02 (6592)"
+      ],
+      "reporte": [
+        {
+          "pregunta": 1,
+          "acierto": 20
+        },
+        {
+          "pregunta": 2,
+          "acierto": 30
+        },
+        {
+          "pregunta": 3,
+          "acierto": 26.67
+        },
+        {
+          "pregunta": 4,
+          "acierto": 13.33
+        },
+        {
+          "pregunta": 5,
+          "acierto": 33.33
+        },
+        {
+          "pregunta": 6,
+          "acierto": 16.67
+        },
+        {
+          "pregunta": 7,
+          "acierto": 30
+        },
+        {
+          "pregunta": 8,
+          "acierto": 13.33
+        },
+        {
+          "pregunta": 9,
+          "acierto": 36.67
+        },
+        {
+          "pregunta": 10,
+          "acierto": 23.33
+        },
+        {
+          "pregunta": 11,
+          "acierto": 73.33
+        },
+        {
+          "pregunta": 12,
+          "acierto": 100
+        }
+      ],
+      "estudianteVePodio": true
+    }
+  ]
+}

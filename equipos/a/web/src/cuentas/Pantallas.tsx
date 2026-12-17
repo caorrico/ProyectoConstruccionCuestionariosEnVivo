@@ -33,11 +33,26 @@ function Campo({ id, etiqueta, valor, alCambiar, tipo = 'text', error, ayuda, au
   );
 }
 
+// Prototipo PRT-01 a PRT-08: panel de marca con los pasos del alta y el formulario a la derecha.
 const Tarjeta = ({ titulo, children }: { titulo: string; children: ReactNode }) => (
-  <section className="tarjeta tarjeta-lavanda formulario" aria-labelledby="titulo">
-    <h1 id="titulo">{titulo}</h1>
-    {children}
-  </section>
+  <div className="acceso">
+    <aside className="acceso-marca" aria-label="Cuestionarios en Vivo">
+      <a className="marca" href="/jugar"><span className="marca-logo" aria-hidden="true">?</span>Cuestionarios en Vivo</a>
+      <h2>Crea cuestionarios en vivo a partir de tus propios archivos</h2>
+      <ol>
+        <li><span>1</span>Regístrate con tu correo institucional</li>
+        <li><span>2</span>Verifica tu correo con el enlace</li>
+        <li><span>3</span>Espera la aprobación del administrador</li>
+      </ol>
+      <small>Universidad de las Fuerzas Armadas ESPE</small>
+    </aside>
+    <section className="acceso-formulario" aria-labelledby="titulo">
+      <div className="formulario">
+        <h1 id="titulo">{titulo}</h1>
+        {children}
+      </div>
+    </section>
+  </div>
 );
 
 // Estado común de los formularios: valores, errores por campo (locales o de M1), aviso y envío único.
@@ -86,7 +101,7 @@ function Registro() {
         <Campo {...f.campo('confirmacion')} etiqueta="Repite la contraseña" tipo="password" auto="new-password" />
         <button type="submit" className="boton" disabled={f.enviando}>{f.enviando ? 'Registrando…' : 'Registrarme'}</button>
       </form>
-      <p>¿Ya tienes cuenta? <a href="/cuentas/ingresar">Inicia sesión</a></p>
+      <p className="acceso-enlaces">¿Ya tienes cuenta? <a href="/cuentas/ingresar">Inicia sesión</a></p>
     </Tarjeta>
   );
 }
@@ -144,7 +159,56 @@ function Ingreso() {
         <Campo {...f.campo('contrasena')} etiqueta="Contraseña" tipo="password" auto="current-password" />
         <button type="submit" className="boton" disabled={f.enviando}>{f.enviando ? 'Ingresando…' : 'Ingresar'}</button>
       </form>
-      <p>¿Aún no tienes cuenta? <a href="/cuentas/registro">Regístrate</a></p>
+      <p className="acceso-enlaces"><a href="/cuentas/recuperar">¿Olvidaste tu contraseña?</a></p>
+      <p className="acceso-enlaces">¿Aún no tienes cuenta? <a href="/cuentas/registro">Regístrate</a></p>
+      <p className="acceso-enlaces">¿Eres estudiante? <a href="/jugar">Ingresa con el PIN de la partida</a></p>
+    </Tarjeta>
+  );
+}
+
+// RF-03 · PRT-07: pide el enlace de recuperación (válido 1 h). La respuesta es la misma exista o no la cuenta.
+function Recuperar() {
+  const f = useFormulario({ correo: '' });
+  async function alEnviar(e: FormEvent) {
+    e.preventDefault();
+    const r = await f.enviarCon({}, '/api/v1/auth/password/forgot', f.d);
+    if (r?.ok) f.setAviso({ tipo: 'exito', texto: r.mensaje || 'Si el correo está registrado, recibirás un enlace para crear una nueva contraseña. Vence en 1 hora.' });
+  }
+  return (
+    <Tarjeta titulo="Recuperar contraseña">
+      <p className="tenue">Escribe tu correo institucional y te enviaremos un enlace para crear una contraseña nueva.</p>
+      <Mensaje aviso={f.aviso} />
+      <form onSubmit={alEnviar} noValidate>
+        <Campo {...f.campo('correo')} etiqueta="Correo institucional" tipo="email" auto="email" />
+        <button type="submit" className="boton" disabled={f.enviando}>{f.enviando ? 'Enviando…' : 'Enviar enlace'}</button>
+      </form>
+      <p className="acceso-enlaces"><a href="/cuentas/ingresar">Volver a iniciar sesión</a></p>
+    </Tarjeta>
+  );
+}
+
+// RF-03 · PRT-08: define la nueva contraseña con el token del enlace (un solo uso).
+function Restablecer() {
+  const f = useFormulario({ contrasena: '', confirmacion: '' });
+  const [token] = useState(() => tokenDeEnlace(window.location.search));
+  const [listo, setListo] = useState(false);
+  async function alEnviar(e: FormEvent) {
+    e.preventDefault();
+    if (!token) return f.setAviso({ tipo: 'error', texto: 'El enlace no es válido o está incompleto. Solicita uno nuevo.' });
+    const locales: Errores = f.d.confirmacion === f.d.contrasena ? {} : { confirmacion: 'Las contraseñas no coinciden' };
+    const r = await f.enviarCon(locales, '/api/v1/auth/password/reset', { token, contrasena: f.d.contrasena });
+    if (r?.ok) { setListo(true); f.setAviso({ tipo: 'exito', texto: 'Tu contraseña se actualizó. Ya puedes iniciar sesión.' }); }
+  }
+  return (
+    <Tarjeta titulo="Crear contraseña nueva">
+      <Mensaje aviso={f.aviso} />
+      {listo ? <a className="boton" href="/cuentas/ingresar">Iniciar sesión</a> : (
+        <form onSubmit={alEnviar} noValidate>
+          <Campo {...f.campo('contrasena')} etiqueta="Nueva contraseña" tipo="password" ayuda="Mínimo 8 caracteres, con una mayúscula y un número" auto="new-password" />
+          <Campo {...f.campo('confirmacion')} etiqueta="Repite la contraseña" tipo="password" auto="new-password" />
+          <button type="submit" className="boton" disabled={f.enviando}>{f.enviando ? 'Guardando…' : 'Guardar contraseña'}</button>
+        </form>
+      )}
     </Tarjeta>
   );
 }
@@ -152,5 +216,7 @@ function Ingreso() {
 export function PaginaCuentas({ pagina }: { pagina: string }) {
   if (pagina === 'registro') return <Registro />;
   if (pagina === 'verificar') return <Verificacion />;
+  if (pagina === 'recuperar') return <Recuperar />;
+  if (pagina === 'restablecer') return <Restablecer />;
   return <Ingreso />;
 }

@@ -38,13 +38,13 @@ test('rechaza binarios disfrazados de texto', () => {
 });
 
 test('decodifica UTF-8 con BOM, UTF-16 y Windows-1252 conservando tildes y ñ', () => {
-  assert.equal(decodificarTexto(Buffer.from('﻿Añoñuevo', 'utf8')).replace(/^﻿/, ''), 'Añoñuevo');
+  assert.equal(decodificarTexto(Buffer.from('\uFEFFAñoñuevo', 'utf8')).replace(/^\uFEFF/, ''), 'Añoñuevo');
   assert.equal(decodificarTexto(Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from('Canción', 'utf16le')])), 'Canción');
   assert.equal(decodificarTexto(Buffer.from([0x41, 0xf1, 0x6f, 0x20, 0xe1])), 'Año á');
 });
 
 test('importa un TXT completo con el analizador determinista', () => {
-  const r = importarTxt(Buffer.from('﻿' + TXT + '\r\n2. El Chimborazo está en Ecuador.\r\nRespuesta: Verdadero\r\n', 'utf8'));
+  const r = importarTxt(Buffer.from('\uFEFF' + TXT + '\r\n2. El Chimborazo está en Ecuador.\r\nRespuesta: Verdadero\r\n', 'utf8'));
   assert.equal(r.title, 'Geografía');
   assert.deepEqual(r.errors, []);
   assert.equal(r.questions.length, 2);

@@ -1,0 +1,10 @@
+En C:\Users\camil\Documents\Codex\2026-11-21\new-chat-2\proyecto\scripts\pruebas.ps1: 17 Carácter: 1
+ 
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+e2e/docente.spec.ts(46,10): error TS18046: 'guardada.data' is of type 'unknown'.
+e2e/docente.spec.ts(47,56): error TS18046: 'guardada.data' is of type 'unknown'.
+e2e/simulado.ts(19,58): error TS2339: Property 'option_id' does not exist on type '{}'.
+e2e/simulado.ts(20,39): error TS18046: 'p.data' is of type 'unknown'.

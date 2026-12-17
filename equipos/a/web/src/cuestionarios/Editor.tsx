@@ -90,6 +90,8 @@ export function EditorCuestionario({ id }: { id: string }) {
   const cargar = () => consultar<Detalle>(`/api/v1/quizzes/${id}`).then(r => (r.datos ? setD(r.datos) : setAviso({ tipo: 'error', texto: r.mensaje })));
   useEffect(() => {
     void cargar();
+    // cargar depende solo de id; incluirla repetiría la carga en cada render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
   if (!d) return <section className="tarjeta tarjeta-menta"><Mensaje aviso={aviso} />{!aviso && <p role="status">Cargando cuestionario…</p>}</section>;
 

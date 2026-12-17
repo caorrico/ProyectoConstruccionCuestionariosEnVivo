@@ -97,6 +97,25 @@ export class SesionService {
     if (hasta && hasta > ahora) throw bloqueada(hasta, ahora);
   }
 
+  // Perfil de la sesión actual para la cabecera de la interfaz. Igual que el guard de administración,
+  // exige cuenta ACTIVA y la misma version_sesion; cualquier otro caso equivale a no tener sesión.
+  async perfil(token: string | undefined) {
+    const claims = token ? this.firmador.verificar(token, this.reloj().getTime()) : null;
+    if (!claims) throw new UnauthorizedException('Inicia sesión para continuar');
+    const { rows } = await this.pool.query<{ id: string; correo: string; nombres: string; apellidos: string; estado: string; version_sesion: number; roles: string[] }>(
+      `SELECT u.id, u.correo, p.nombres, p.apellidos, u.estado, u.version_sesion,
+              coalesce(array_agg(r.rol ORDER BY r.rol) FILTER (WHERE r.rol IS NOT NULL), '{}') AS roles
+       FROM usuarios u JOIN personas p ON p.id = u.persona_id LEFT JOIN usuario_roles r ON r.usuario_id = u.id
+       WHERE u.id = $1 GROUP BY u.id, p.nombres, p.apellidos`,
+      [claims.sub],
+    );
+    const fila = rows[0];
+    if (!fila || fila.estado !== 'ACTIVA' || fila.version_sesion !== claims.sv) throw new UnauthorizedException('Tu sesión ya no es válida; inicia sesión de nuevo');
+    // Sesión deslizante (RNF-03): cada consulta renueva el token; sin actividad expira tras JWT_TTL_SECONDS.
+    const renovado = this.firmador.firmar({ sub: fila.id, roles: fila.roles, sv: fila.version_sesion }, this.reloj().getTime());
+    return { perfil: { user_id: fila.id, correo: fila.correo, nombres: fila.nombres, apellidos: fila.apellidos, roles: fila.roles }, token: renovado, expires_in: this.firmador.vidaSegundos };
+  }
+
   jwks() {
     return this.firmador.jwks();
   }
