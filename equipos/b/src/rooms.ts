@@ -68,3 +68,18 @@ export async function resumeParticipant(pool: Pool, gameId: string, token: strin
  if(!result.rowCount) throw new RoomError('Sesión no válida');
  return {participantId:result.rows[0].id,nickname:result.rows[0].nickname,state:result.rows[0].state};
 }
+
+/** Public room details for its authenticated owner; never returns the snapshot. */
+export async function teacherRoomView(pool: Pool, principal: Principal, gameId: string) {
+ if(!principal.roles.includes('DOCENTE')) throw new RoomError('No autorizado');
+ const result=await pool.query(`SELECT g.id,g.pin,g.state,g.locked,g.snapshot->>'title' AS title,
+  jsonb_array_length(g.snapshot->'questions') AS total_questions,
+  r.question_order,r.closes_at,
+  COALESCE((SELECT json_agg(json_build_object('id',p.id,'nickname',p.nickname) ORDER BY p.joined_at,p.id)
+    FROM participants p WHERE p.game_id=g.id AND p.expelled_at IS NULL),'[]'::json) AS participants
+  FROM games g LEFT JOIN LATERAL (SELECT question_order,closes_at FROM rounds WHERE game_id=g.id ORDER BY question_order DESC LIMIT 1) r ON true
+  WHERE g.id=$1 AND g.owner_id=$2`,[gameId,principal.userId]);
+ if(!result.rowCount) throw new RoomError('Partida no disponible');
+ const row=result.rows[0];
+ return {gameId:row.id,pin:row.pin,state:row.state,locked:row.locked,title:row.title,totalQuestions:row.total_questions,questionOrder:row.question_order ?? 0,closesAt:row.closes_at,participants:row.participants};
+}
