@@ -2,7 +2,7 @@
 # Uso:  .\iniciar.ps1            (construye y levanta todo)
 #       .\iniciar.ps1 -Detener   (detiene los contenedores sin borrar datos)
 param([switch]$Detener, [int]$Puerto = 8080)
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Continue'  # docker escribe el progreso en stderr; se revisa $LASTEXITCODE
 Set-Location $PSScriptRoot
 if ($Detener) { docker compose down; exit }
 
@@ -11,7 +11,7 @@ function Guardar { param([Parameter(ValueFromPipeline)]$linea) begin { $l = @() 
 function Aleatorio([int]$n) { -join ((48..57) + (65..90) + (97..122) | Get-Random -Count $n | ForEach-Object { [char]$_ }) }
 
 docker version --format '{{.Server.Version}}' *> $null
-if ($LASTEXITCODE -ne 0) { Write-Error 'Docker Desktop no está en ejecución. Ábrelo y vuelve a intentar.' }
+if ($LASTEXITCODE -ne 0) { Write-Host 'Docker Desktop no está en ejecución. Ábrelo y vuelve a intentar.' -ForegroundColor Red; exit 1 }
 
 # IP de la red local (Wi-Fi o Ethernet) para que los celulares entren al sistema.
 $ip = (Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway -and $_.NetAdapter.Status -eq 'Up' } |
@@ -43,7 +43,7 @@ try {
 } catch { Write-Warning "No se pudo abrir el puerto $Puerto en el firewall. Ejecuta PowerShell como administrador si los celulares no logran entrar." }
 
 docker compose up -d --build
-if ($LASTEXITCODE -ne 0) { Write-Error 'No se pudieron levantar los servicios.' }
+if ($LASTEXITCODE -ne 0) { Write-Host 'No se pudieron levantar los servicios. Revisa: docker compose logs' -ForegroundColor Red; exit 1 }
 Write-Host 'Esperando a que los servicios estén listos...'
 for ($i = 0; $i -lt 90; $i++) {
   try { if ((Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:$Puerto/api/v1/games/config" -TimeoutSec 3).StatusCode -eq 200) { break } } catch {}
