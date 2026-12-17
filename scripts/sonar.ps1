@@ -1,4 +1,4 @@
-# Análisis estático con SonarQube Community en local (Docker). Guarda los resultados en evidencias/.
+﻿# Análisis estático con SonarQube Community en local (Docker). Guarda los resultados en evidencias/.
 # Uso: .\scripts\sonar.ps1   (la primera vez descarga las imágenes de SonarQube y del escáner)
 param([string]$Clave = 'SonarLocal2026!x', [int]$Puerto = 9000)
 $ErrorActionPreference = 'Stop'

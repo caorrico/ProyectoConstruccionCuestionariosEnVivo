@@ -1,4 +1,4 @@
-# Cuestionarios en Vivo · arranque local y en la red del aula (Windows / PowerShell).
+﻿# Cuestionarios en Vivo · arranque local y en la red del aula (Windows / PowerShell).
 # Uso:  .\iniciar.ps1            (construye y levanta todo)
 #       .\iniciar.ps1 -Detener   (detiene los contenedores sin borrar datos)
 param([switch]$Detener, [int]$Puerto = 8080)
@@ -38,7 +38,7 @@ if (-not (Test-Path .env)) {
 # Regla del firewall para el puerto del gateway (requiere PowerShell como administrador; si no, se avisa).
 try {
   if (-not (Get-NetFirewallRule -DisplayName 'Cuestionarios en Vivo' -ErrorAction SilentlyContinue)) {
-    New-NetFirewallRule -DisplayName 'Cuestionarios en Vivo' -Direction Inbound -Protocol TCP -LocalPort $Puerto -Action Allow -Profile Private | Out-Null
+    New-NetFirewallRule -DisplayName 'Cuestionarios en Vivo' -Direction Inbound -Protocol TCP -LocalPort $Puerto -Action Allow -Profile Private -ErrorAction Stop | Out-Null
   }
 } catch { Write-Warning "No se pudo abrir el puerto $Puerto en el firewall. Ejecuta PowerShell como administrador si los celulares no logran entrar." }
 
