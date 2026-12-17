@@ -8,7 +8,8 @@
     "lint:reporte": "eslint . -f json -o evidencias/eslint.json",
     "demo": "node scripts/demo.mjs --solo-sembrar",
     "carga": "node scripts/demo.mjs --jugadores 30 --salida evidencias/carga-30.json",
-    "carga:3x30": "node scripts/demo.mjs --jugadores 30 --partidas 3 --salida evidencias/carga-3x30.json"
+    "carga:3x30": "node scripts/demo.mjs --jugadores 30 --partidas 3 --salida evidencias/carga-3x30.json",
+    "capturas": "node scripts/capturas.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
@@ -16,6 +17,7 @@
     "eslint-plugin-react-hooks": "^7.0.0",
     "globals": "^16.0.0",
     "typescript": "5.8.3",
-    "typescript-eslint": "^8.46.0"
+    "typescript-eslint": "^8.46.0",
+    "playwright-core": "^1.56.0"
   }
 }
