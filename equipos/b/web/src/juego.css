@@ -107,3 +107,6 @@
 .metrica span { color: var(--tenue); font-size: .85rem; font-weight: 600; }
 .metrica strong { display: block; font-size: 1.7rem; font-weight: 900; font-variant-numeric: tabular-nums; }
 .conexion { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 60; }
+.estudiante .barra-interior { flex-wrap: nowrap; }
+.estudiante .navegacion { width: auto; margin-left: auto; flex-wrap: nowrap; }
+@media (max-width: 380px) { .estudiante .marca { font-size: .95rem; } }

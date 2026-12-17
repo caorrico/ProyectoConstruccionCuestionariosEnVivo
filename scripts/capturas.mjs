@@ -99,11 +99,11 @@ try {
   await ana.goto(`${BASE}/jugar`); await ana.getByLabel('PIN de 6 dígitos').waitFor();
   await foto(ana, '20-movil-ingresar-pin', 'PRT-22 Estudiante: ingresar PIN desde el celular');
   await ana.getByLabel('PIN de 6 dígitos').fill('000000'); await ana.getByRole('button', { name: 'Continuar' }).click();
-  await ana.getByLabel('Apodo').fill('Ana_ESPE'); await ana.getByRole('button', { name: '¡Entrar a la sala!' }).click();
+  await ana.getByLabel('Apodo', { exact: true }).fill('Ana_ESPE'); await ana.getByRole('button', { name: '¡Entrar a la sala!' }).click();
   await ana.getByRole('alert').waitFor();
   await foto(ana, '21-movil-pin-no-valido', 'PRT-23 PIN no válido');
   await ana.getByLabel('PIN de 6 dígitos').fill(pin); await ana.getByRole('button', { name: 'Continuar' }).click();
-  await ana.getByLabel('Apodo').fill('Ana_ESPE');
+  await ana.getByLabel('Apodo', { exact: true }).fill('Ana_ESPE');
   await foto(ana, '22-movil-elegir-apodo', 'PRT-24 Elegir apodo');
   await ana.getByRole('button', { name: '¡Entrar a la sala!' }).click(); await ana.getByText(/Ya estás dentro/).waitFor();
 

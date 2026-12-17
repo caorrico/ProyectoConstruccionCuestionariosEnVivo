@@ -23,7 +23,7 @@ for (const item of cases) test(`estudiante responde ${item.type} y recupera su e
   await page.goto('/jugar');
   await page.getByLabel('PIN de 6 dígitos').fill('123456');
   await page.getByRole('button', { name: 'Continuar' }).click();
-  await page.getByLabel('Apodo').fill('Luna');
+  await page.getByLabel('Apodo', { exact: true }).fill('Luna');
   await page.getByRole('button', { name: '¡Entrar a la sala!' }).click();
   await expect(page.getByRole('heading', { name: 'Pregunta de prueba' })).toBeVisible();
   if (item.type === 'SINGLE_CHOICE') await page.getByRole('button', { name: /Uno/ }).click();
