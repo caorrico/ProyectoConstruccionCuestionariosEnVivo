@@ -33,7 +33,7 @@ for s in m3 m4 m5; do SERVICE_NAME=$s DATABASE_URL=$U/$s node dist/migrate.js; d
 node --test --experimental-test-coverage --test-reporter=spec --test-reporter=lcov --test-reporter-destination=stdout --test-reporter-destination=/out/cobertura/b.lcov test/*.test.js
 TEST_DATABASE_URL=$U/m3 TEST_M3_URL=$U/m3 TEST_M4_URL=$U/m4 TEST_M5_URL=$U/m5 SIMULATOR_TEST_ISSUER=http://simulator-a:3000 node --test --test-concurrency=1 --test-reporter=spec $(ls test/*.integration.js | grep -v identity-real)
 '@
-$script | Set-Content -NoNewline -Encoding ascii evidencias/tmp-b.sh
+[IO.File]::WriteAllText((Join-Path $src 'evidencias\tmp-b.sh'), ($script -replace "`r", ''))
 docker run --rm --network $red -v "${src}:/src:ro" -v "${src}\evidencias:/out" node:22-alpine sh /out/tmp-b.sh *> evidencias/pruebas-b.txt
 Remove-Item evidencias/tmp-b.sh
 Get-Content evidencias/pruebas-b.txt | Select-String -Pattern '^ℹ (tests|pass|fail)|^not ok' | ForEach-Object { $_.Line }
