@@ -2,11 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 import { Teacher } from './teacher';
+import { Ranking, ResultData } from './results';
 
 type Item = { id: string; text: string };
 type Question = { id:string; order:number; prompt:string; type:string; data:{options?:Item[];left?:Item[];right?:Item[]} };
 type Round = { id:string; closesAt:string; answered:boolean; question:Question };
-type View = { nickname:string; state:string; round?:Round };
+type View = { nickname:string; state:string; round?:Round; results?:ResultData };
 type Session = { gameId:string; token:string };
 type Selection = { answer:string; selected:string[]; pairs:Record<string,string> };
 const emptySelection = ():Selection => ({answer:'',selected:[],pairs:{}});
@@ -87,9 +88,9 @@ function RoomContent({view,session,onError}:{view:View|null;session:Session;onEr
  if(!view) return <div className="center"><h1>Conectando con la sala…</h1></div>;
  if(view.state==='WAITING') return <div className="center"><div className="icon" aria-hidden="true">✦</div><h1>¡Ya estás dentro, {view.nickname}!</h1><p>Espera a que tu docente inicie la partida.</p><div className="waiting">Sala de espera <span aria-hidden="true">● ● ●</span></div></div>;
  if(view.round) return <QuestionPanel key={view.round.id} round={view.round} session={session} onError={onError}/>;
+ if(view.state==='ROUND_RANKING'||view.state==='FINISHED') return <><div className="center"><div className="icon" aria-hidden="true">★</div><h1>{view.state==='FINISHED'?'¡Partida terminada!':'¡Ronda completada!'}</h1></div><Ranking results={view.results} final={view.state==='FINISHED'}/><p>Espera las indicaciones de tu docente.</p></>;
  let title='La ronda terminó';
  if(view.state==='INTERRUPTED') title='La partida fue interrumpida';
- if(view.state==='FINISHED') title='La partida ha terminado';
  return <div className="center"><div className="icon" aria-hidden="true">✦</div><h1>{title}</h1><p>Espera las indicaciones de tu docente.</p></div>;
 }
 function App(){

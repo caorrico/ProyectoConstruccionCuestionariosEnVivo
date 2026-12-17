@@ -14,6 +14,10 @@ export async function openNextRound(pool: Pool, principal: Principal, gameId: st
   const game = games.rows[0];
   if (!game || game.owner_id !== principal.userId) throw new RoomError('Partida no disponible');
   if (!['WAITING','ROUND_RANKING'].includes(game.state)) throw new RoomError('La partida no permite abrir una ronda');
+  if (game.state==='ROUND_RANKING') {
+   const pending=await client.query('SELECT 1 FROM rounds WHERE game_id=$1 AND scoring_delivered_at IS NULL LIMIT 1',[gameId]);
+   if(pending.rowCount) throw new RoomError('Los resultados aún se están calculando');
+  }
   const snapshot = validateSnapshot(game.snapshot, game.quiz_id, game.owner_id);
   const previous = await client.query('SELECT count(*)::int AS n FROM rounds WHERE game_id=$1', [gameId]);
   const question = snapshot.questions[previous.rows[0].n];
@@ -45,4 +49,23 @@ export async function closeExpiredRound(pool: Pool, principal: Principal, gameId
   await client.query("UPDATE games SET state='ROUND_RANKING' WHERE id=$1",[gameId]);
   await client.query('COMMIT'); return {closed:true,alreadyClosed:false};
  } catch(error) { await client.query('ROLLBACK'); throw error; } finally { client.release(); }
+}
+
+/** Finish only after all questions have closed and their scores are persisted. */
+export async function finishGame(pool:Pool,principal:Principal,gameId:string):Promise<void> {
+ if(!principal.roles.includes('DOCENTE')) throw new RoomError('No autorizado');
+ const client=await pool.connect();
+ try {
+  await client.query('BEGIN');
+  const result=await client.query('SELECT owner_id,quiz_id,snapshot,state FROM games WHERE id=$1 FOR UPDATE',[gameId]);
+  const game=result.rows[0];
+  if(!game || game.owner_id!==principal.userId) throw new RoomError('Partida no disponible');
+  if(game.state==='FINISHED') {await client.query('COMMIT');return;}
+  if(game.state!=='ROUND_RANKING') throw new RoomError('La partida todavía está en curso');
+  const snapshot=validateSnapshot(game.snapshot,game.quiz_id,game.owner_id);
+  const rounds=await client.query('SELECT count(*)::int AS total,count(*) FILTER (WHERE scoring_delivered_at IS NOT NULL)::int AS delivered FROM rounds WHERE game_id=$1',[gameId]);
+  if(rounds.rows[0].total!==snapshot.questions.length || rounds.rows[0].delivered!==snapshot.questions.length) throw new RoomError('Esperando resultados de todas las preguntas');
+  await client.query("UPDATE games SET state='FINISHED',pin=NULL,ended_at=clock_timestamp() WHERE id=$1",[gameId]);
+  await client.query('COMMIT');
+ } catch(error){await client.query('ROLLBACK');throw error;} finally {client.release();}
 }

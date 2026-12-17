@@ -9,10 +9,13 @@ import { identityConfigFromEnv } from './identity-config';
 import { validCsrf } from './csrf';
 import { createRoomFromProvider } from './snapshot-provider';
 import { joinRoom, teacherRoomView } from './rooms';
-import { openNextRound } from './rounds';
+import { finishGame, openNextRound } from './rounds';
 import { participantView } from './participant-view';
 import { submitAnswer } from './answers';
 import { startRoundScheduler } from './round-scheduler';
+import { acknowledgeScoring, authorizedService, nextScoringBatch } from './scoring-transfer';
+import { startScoringWorker } from './scoring-worker';
+import { resultsForGame } from './scoring-results';
 
 const service = process.env.SERVICE_NAME;
 if (!['m3', 'm4', 'm5'].includes(service ?? '')) throw new Error('SERVICE_NAME debe ser m3, m4 o m5');
@@ -37,6 +40,10 @@ function developmentRequest(req:Request): void {
   localLimit(key);
 }
 function validId(id:string):boolean { return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id); }
+function internalRequest(req:Request):void {
+  if(process.env.NODE_ENV!=='development') throw new ServiceUnavailableException('Servicio no disponible');
+  if(!authorizedService(req.header('authorization'),process.env.B_INTERNAL_TOKEN)) throw new UnauthorizedException('Servicio no autorizado');
+}
 function participantToken(req:Request):string {
   const value=/^Bearer ([A-Za-z0-9_-]{43})$/.exec(req.header('authorization') ?? '');
   if(!value) throw new UnauthorizedException('Sesión no válida');
@@ -49,6 +56,17 @@ async function teacher(req:Request) {
  try { config=identityConfigFromEnv(process.env); } catch { throw new ServiceUnavailableException('Proveedor de identidad no configurado'); }
  try { return await authorizeTeacherOrAdmin(cookies[0].slice('cv_acceso='.length),'DOCENTE',config); }
  catch { throw new UnauthorizedException('Sesión no válida'); }
+}
+async function visibleResults(gameId:string,questionOrder:number) {
+ const base=process.env.M4_INTERNAL_URL,secret=process.env.B_INTERNAL_TOKEN;
+ if(!base || !secret || secret.length<32) return {status:'processing'};
+ try {
+  const response=await fetch(`${base}/internal/v1/scoring/games/${gameId}`,{headers:{authorization:`Bearer ${secret}`},signal:AbortSignal.timeout(5000),redirect:'error'});
+  if(!response.ok) return {status:'processing'};
+  const result=await response.json() as {ranking:unknown[];questions:unknown[]};
+  if(!Array.isArray(result.questions)||!Array.isArray(result.ranking)||result.questions.length<questionOrder) return {status:'processing'};
+  return {status:'ready',...result};
+ } catch {return {status:'processing'};}
 }
 @Controller('api/v1/games')
 class SessionController {
@@ -85,13 +103,25 @@ class SessionController {
   }
   @Get(':gameId/participant') @Header('Cache-Control','no-store') async view(@Req() req:Request, @Param('gameId') gameId:string) {
     developmentRequest(req); if(!validId(gameId)) throw new BadRequestException('Partida inválida');
-    const token=participantToken(req); try { return await participantView(pool,gameId,token); } catch { throw new UnauthorizedException('Sesión no válida'); }
+    const token=participantToken(req); let result;
+    try { result=await participantView(pool,gameId,token); } catch { throw new UnauthorizedException('Sesión no válida'); }
+    if(result.state==='ROUND_RANKING'||result.state==='FINISHED') return {...result,results:await visibleResults(gameId,result.questionOrder ?? 0)};
+    return result;
   }
   @Get(':gameId/teacher') @Header('Cache-Control','no-store') async teacherView(@Req() req:Request, @Param('gameId') gameId:string) {
     developmentRequest(req);
     if(!validId(gameId)) throw new BadRequestException('Partida inválida');
     const principal=await teacher(req);
-    try { return await teacherRoomView(pool,principal,gameId); } catch { throw new BadRequestException('Partida no disponible'); }
+    let result;
+    try { result=await teacherRoomView(pool,principal,gameId); } catch { throw new BadRequestException('Partida no disponible'); }
+    if(result.state==='ROUND_RANKING'||result.state==='FINISHED') return {...result,results:await visibleResults(gameId,result.questionOrder)};
+    return result;
+  }
+  @Post(':gameId/finish') @Header('Cache-Control','no-store') async finish(@Req() req:Request,@Param('gameId') gameId:string) {
+    developmentRequest(req);if(!validId(gameId)) throw new BadRequestException('Partida inválida');
+    if(!validCsrf(req.headers.cookie,req.header('x-csrf-token'),req.header('origin'),process.env.B_PUBLIC_ORIGIN)) throw new ForbiddenException('Protección CSRF inválida');
+    const principal=await teacher(req);
+    try {await finishGame(pool,principal,gameId);return {finished:true};} catch {throw new BadRequestException('No se pudo finalizar la partida');}
   }
   @Post(':gameId/rounds/:roundId/answers') @Header('Cache-Control','no-store') async answer(@Req() req:Request, @Param('gameId') gameId:string, @Param('roundId') roundId:string, @Body() body:unknown) {
     developmentRequest(req); if(!validId(gameId) || !validId(roundId)) throw new BadRequestException('Ronda inválida');
@@ -106,7 +136,21 @@ class SessionController {
     catch { throw new UnauthorizedException('Sesión no válida'); }
   }
 }
-@Module({ controllers: service==='m3' ? [HealthController,SessionController] : [HealthController] })
+@Controller('internal/v1/scoring')
+class ScoringSourceController {
+  @Get('pending') @Header('Cache-Control','no-store') async pending(@Req() req:Request) { internalRequest(req);return {batch:await nextScoringBatch(pool)}; }
+  @Post(':roundId/ack') async ack(@Req() req:Request,@Param('roundId') roundId:string) {
+    internalRequest(req);if(!validId(roundId) || !(await acknowledgeScoring(pool,roundId))) throw new BadRequestException('Ronda no disponible');
+    return {acknowledged:true};
+  }
+}
+@Controller('internal/v1/scoring')
+class ScoringResultsController {
+  @Get('games/:gameId') @Header('Cache-Control','no-store') async game(@Req() req:Request,@Param('gameId') gameId:string) {
+    internalRequest(req);if(!validId(gameId)) throw new BadRequestException('Partida inválida');return resultsForGame(pool,gameId);
+  }
+}
+@Module({ controllers: service==='m3' ? [HealthController,SessionController,ScoringSourceController] : service==='m4' ? [HealthController,ScoringResultsController] : [HealthController] })
 class AppModule {}
 async function main() {
  const app = await NestFactory.create(AppModule);
@@ -114,6 +158,10 @@ async function main() {
  await app.listen(Number(process.env.PORT || 3000), '0.0.0.0');
  if (service === 'm3' && process.env.NODE_ENV === 'development') {
   const stop = startRoundScheduler(pool);
+  app.getHttpServer().once('close', stop);
+ }
+ if (service === 'm4' && process.env.NODE_ENV === 'development' && process.env.M3_INTERNAL_URL && (process.env.B_INTERNAL_TOKEN?.length ?? 0)>=32) {
+  const stop=startScoringWorker(pool,process.env.M3_INTERNAL_URL,process.env.B_INTERNAL_TOKEN!);
   app.getHttpServer().once('close', stop);
  }
 }
