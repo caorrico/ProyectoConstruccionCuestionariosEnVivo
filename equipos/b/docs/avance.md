@@ -86,3 +86,9 @@ Se conectaron rutas HTTP de ingreso, apertura de ronda por docente, vista de par
 ## B2 — cierre automático en desarrollo
 
 M3 consulta cada segundo las rondas vencidas y cambia su estado a `ROUND_RANKING` usando el reloj de PostgreSQL y la misma fila de partida que bloquean las respuestas. El proceso reintenta tras errores y se inicia solo en desarrollo. Todavía no calcula ranking ni publica eventos; para producción requiere supervisión y observabilidad. Pasaron la compilación, 10 pruebas unitarias y una prueba con PostgreSQL temporal que cubre cierre prematuro, concurrencia y ejecución del temporizador.
+
+## B2 — interfaz inicial de estudiante
+
+El frontend presenta PIN, apodo, espera y los cinco formatos de pregunta; consulta M3 cada dos segundos y conserva la sesión en la pestaña. La respuesta registrada se recupera desde M3 tras recargar, sin enviar su contenido. El tiempo mostrado depende del reloj del dispositivo y es orientativo; el servidor sigue decidiendo si recibe la respuesta. `B_CUENTAS_URL` configura en compilación el enlace a A y `B_WEB_HOST`/`B_WEB_PORT` el enlace del contenedor. Para una prueba LAN temporal se usó el puerto 3203 y M1/M2 reales; no es todavía el gateway integrado.
+
+Se verificó compilación, las 10 pruebas unitarias de B, reconexión y respuesta guardada con PostgreSQL efímero y un recorrido real en navegador: ingreso, apertura de selección simple, envío y recarga. Cinco pruebas de navegador con API simulada cubrieron la interacción de los cinco tipos y la recarga. Faltan pruebas integradas en navegador de los otros cuatro tipos, control docente, eventos WebSocket, ranking y podio; no se ha probado desde teléfono ni carga. La rama depende del PR #24.
