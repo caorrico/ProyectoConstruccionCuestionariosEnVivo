@@ -42,7 +42,7 @@ cat <<MSG
  Cuestionarios en Vivo está listo
   Docentes y administración:  $ORIGEN/cuentas/ingresar
   Estudiantes (celular):      $ORIGEN/jugar
-  Correo local (Mailpit):     http://127.0.0.1:8025
+  Correo local (Mailpit):     http://127.0.0.1:8125
   Cuentas de demostración:    docente@espe.edu.ec / DocenteLocal2026
                               admin@espe.edu.ec   / AdminLocal2026
   Cuestionario de ejemplo:    node scripts/demo.mjs --solo-sembrar

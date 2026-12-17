@@ -22,7 +22,7 @@ El script crea `.env` con claves aleatorias, detecta la IP de la red local, cons
 | --- | --- |
 | Docentes y administración | `http://<IP-del-equipo>:8080/cuentas/ingresar` |
 | Estudiantes (celular, misma Wi-Fi) | `http://<IP-del-equipo>:8080/jugar` |
-| Correo local (Mailpit) | `http://127.0.0.1:8025` (solo en el equipo) |
+| Correo local (Mailpit) | `http://127.0.0.1:8125` (solo en el equipo) |
 
 Cuentas de demostración: `docente@espe.edu.ec` / `DocenteLocal2026` y `admin@espe.edu.ec` / `AdminLocal2026`. Para publicar un cuestionario de ejemplo: `node scripts/demo.mjs --solo-sembrar`. Para detener: `.\iniciar.ps1 -Detener` (los datos se conservan en volúmenes de Docker).
 

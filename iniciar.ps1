@@ -54,7 +54,7 @@ Write-Host '==============================================================' -For
 Write-Host ' Cuestionarios en Vivo está listo' -ForegroundColor Green
 Write-Host "  Docentes y administración:  $origen/cuentas/ingresar"
 Write-Host "  Estudiantes (celular):      $origen/jugar"
-Write-Host "  Correo local (Mailpit):     http://127.0.0.1:8025"
+Write-Host "  Correo local (Mailpit):     http://127.0.0.1:8125"
 Write-Host '  Cuentas de demostración:    docente@espe.edu.ec / DocenteLocal2026'
 Write-Host '                              admin@espe.edu.ec   / AdminLocal2026'
 Write-Host '  Cuestionario de ejemplo:    node scripts/demo.mjs --solo-sembrar'
