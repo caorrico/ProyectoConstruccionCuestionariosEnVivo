@@ -166,3 +166,4 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .dialogo h2 { margin-bottom: .5rem; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.navegacion a, .navegacion button.enlace-nav { white-space: nowrap; }

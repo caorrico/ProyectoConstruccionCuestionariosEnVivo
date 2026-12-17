@@ -162,9 +162,9 @@ try {
     }
   }
   await d.getByRole('button', { name: /Mostrar podio/ }).click(); await d.getByRole('heading', { name: 'Podio' }).waitFor();
-  await d.waitForTimeout(1200);
+  await d.waitForTimeout(1200); await d.evaluate(() => window.scrollTo(0, 0));
   await foto(d, '14-podio', 'PRT-18 Podio final');
-  await d.getByRole('heading', { name: 'Reporte por pregunta' }).scrollIntoViewIfNeeded();
+  await d.evaluate(() => document.querySelector('.metricas')?.scrollIntoView({ block: 'start' }));
   await foto(d, '15-reporte-partida', 'PRT-19 Reporte de acierto por pregunta con descarga CSV');
   const [descarga] = await Promise.all([d.waitForEvent('download'), d.getByRole('button', { name: /Descargar CSV/ }).click()]);
   await descarga.saveAs(`${DIR}/reporte-partida.csv`);
