@@ -8,8 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: equipos/a/api } }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm, cache-dependency-path: equipos/a/api/package-lock.json }
       - run: npm ci
       - run: npm run check
@@ -17,8 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: equipos/a/web } }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm, cache-dependency-path: equipos/a/web/package-lock.json }
       - run: npm ci --ignore-scripts
       - run: npm run build
@@ -35,32 +35,35 @@ jobs:
     env:
       TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/m3
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm, cache-dependency-path: equipos/b/package-lock.json }
       - run: npm ci
       - run: npm run build
       - run: npm test
       - name: Pruebas de integración (PostgreSQL)
+        env:
+          U: postgres://postgres:postgres@localhost:5432
         run: |
-          psql "$TEST_DATABASE_URL" -c 'CREATE DATABASE m4'
-          SERVICE_NAME=m3 DATABASE_URL=$TEST_DATABASE_URL node dist/migrate.js
-          SERVICE_NAME=m4 DATABASE_URL=postgres://postgres:postgres@localhost:5432/m4 node dist/migrate.js
-          TEST_M3_URL=$TEST_DATABASE_URL TEST_M4_URL=postgres://postgres:postgres@localhost:5432/m4 node --test --test-concurrency=1 test/*.integration.js
+          psql "$U/postgres" -c 'CREATE DATABASE m4' -c 'CREATE DATABASE m5'
+          for s in m3 m4 m5; do SERVICE_NAME=$s DATABASE_URL=$U/$s node dist/migrate.js; done
+          # identity-real necesita M1 en ejecución; se prueba con scripts/pruebas.ps1 sobre el despliegue local.
+          TEST_DATABASE_URL=$U/m3 TEST_M3_URL=$U/m3 TEST_M4_URL=$U/m4 TEST_M5_URL=$U/m5 SIMULATOR_TEST_ISSUER=http://simulator-a:3000 \
+            node --test --test-concurrency=1 $(ls test/*.integration.js | grep -v identity-real)
   equipo-b-web:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: equipos/b/web } }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm, cache-dependency-path: equipos/b/web/package-lock.json }
       - run: npm ci --ignore-scripts
       - run: npm run build
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: npm install --no-audit --no-fund
       - run: npm run lint
