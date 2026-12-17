@@ -16,7 +16,7 @@ export async function storeScoringBatch(pool:Pool,batch:ScoringBatch):Promise<vo
  try {
   await client.query('BEGIN');
   const inserted=await client.query(`INSERT INTO scored_rounds(round_id,game_id,question_id,question_order,prompt,participant_count,correct_count)
-   VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(round_id) DO NOTHING RETURNING round_id`,[batch.roundId,batch.gameId,batch.question.id,batch.question.order,batch.question.prompt,rows.length,rows.filter(x=>x.correct).length]);
+   VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT DO NOTHING RETURNING round_id`,[batch.roundId,batch.gameId,batch.question.id,batch.question.order,batch.question.prompt,rows.length,rows.filter(x=>x.correct).length]);
   if(inserted.rowCount) for(const row of rows) await client.query(`INSERT INTO results(game_id,round_id,question_id,participant_id,correct,points,nickname) VALUES($1,$2,$3,$4,$5,$6,$7)`,[batch.gameId,batch.roundId,batch.question.id,row.id,row.correct,row.points,row.nickname]);
   await client.query('COMMIT');
  } catch(error) { await client.query('ROLLBACK'); throw error; } finally {client.release();}
