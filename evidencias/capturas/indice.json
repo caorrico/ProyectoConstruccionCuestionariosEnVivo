@@ -1,0 +1,142 @@
+[
+  {
+    "archivo": "01-inicio-sesion.png",
+    "descripcion": "PRT-05 Inicio de sesión del docente y del administrador"
+  },
+  {
+    "archivo": "02-registro-validacion.png",
+    "descripcion": "PRT-01 Registro: solo se aceptan correos @espe.edu.ec (RN-01)"
+  },
+  {
+    "archivo": "03-recuperar-contrasena.png",
+    "descripcion": "PRT-07 Recuperar contraseña con enlace de 1 hora"
+  },
+  {
+    "archivo": "04-error-inicio-sesion.png",
+    "descripcion": "PRT-06 Error de inicio de sesión (RN-04 bloquea tras 5 intentos)"
+  },
+  {
+    "archivo": "05-mis-cuestionarios.png",
+    "descripcion": "PRT-09 Mis cuestionarios con estado, inicio de partida y últimas partidas"
+  },
+  {
+    "archivo": "06-importar-archivo.png",
+    "descripcion": "PRT-11 Importar preguntas desde TXT, DOCX o PDF"
+  },
+  {
+    "archivo": "07-editor-cuestionario.png",
+    "descripcion": "PRT-10/PRT-13 Editor y revisión del cuestionario"
+  },
+  {
+    "archivo": "08-nueva-partida.png",
+    "descripcion": "Elegir el cuestionario publicado y abrir la sala"
+  },
+  {
+    "archivo": "20-movil-ingresar-pin.png",
+    "descripcion": "PRT-22 Estudiante: ingresar PIN desde el celular"
+  },
+  {
+    "archivo": "21-movil-pin-no-valido.png",
+    "descripcion": "PRT-23 PIN no válido"
+  },
+  {
+    "archivo": "22-movil-elegir-apodo.png",
+    "descripcion": "PRT-24 Elegir apodo"
+  },
+  {
+    "archivo": "23-movil-sala-espera.png",
+    "descripcion": "PRT-25 Sala de espera del estudiante"
+  },
+  {
+    "archivo": "09-sala-espera-docente.png",
+    "descripcion": "PRT-15 Sala de espera proyectable: PIN, dirección de la LAN y jugadores (máx. 30)"
+  },
+  {
+    "archivo": "10-sala-bloqueada.png",
+    "descripcion": "RF-07 Sala bloqueada por el docente"
+  },
+  {
+    "archivo": "11-expulsar-jugador.png",
+    "descripcion": "RF-07 Confirmación para expulsar a un jugador"
+  },
+  {
+    "archivo": "29-movil-expulsado.png",
+    "descripcion": "PRT-31 Estudiante expulsado"
+  },
+  {
+    "archivo": "24-movil-responder.png",
+    "descripcion": "PRT-26 Estudiante: responder (opciones A–D con letra y color)"
+  },
+  {
+    "archivo": "12-pregunta-en-curso.png",
+    "descripcion": "PRT-16 Pregunta en curso proyectada: tiempo y respuestas recibidas (sin revelar la correcta)"
+  },
+  {
+    "archivo": "25-movil-correcto.png",
+    "descripcion": "PRT-28 Resultado correcto con puntos y posición"
+  },
+  {
+    "archivo": "13-resultado-pregunta.png",
+    "descripcion": "PRT-17 Resultado de la pregunta: respuesta correcta, distribución y top 5"
+  },
+  {
+    "archivo": "26-movil-respuesta-enviada.png",
+    "descripcion": "PRT-27 Respuesta enviada"
+  },
+  {
+    "archivo": "27-movil-incorrecto.png",
+    "descripcion": "PRT-29 Resultado incorrecto y respuesta correcta"
+  },
+  {
+    "archivo": "14-podio.png",
+    "descripcion": "PRT-18 Podio final"
+  },
+  {
+    "archivo": "15-reporte-partida.png",
+    "descripcion": "PRT-19 Reporte de acierto por pregunta con descarga CSV"
+  },
+  {
+    "archivo": "28-movil-posicion-final.png",
+    "descripcion": "PRT-30 Posición final y podio en el celular"
+  },
+  {
+    "archivo": "16-historial.png",
+    "descripcion": "PRT-20 Historial de partidas"
+  },
+  {
+    "archivo": "05b-mis-cuestionarios-con-partidas.png",
+    "descripcion": "PRT-09 Panel del docente con las últimas partidas"
+  },
+  {
+    "archivo": "17-admin-cuentas.png",
+    "descripcion": "PRT-32 Administración de cuentas docentes"
+  },
+  {
+    "archivo": "18-admin-monitoreo.png",
+    "descripcion": "PRT-34 Monitoreo de partidas activas (se actualiza cada 5 s)"
+  },
+  {
+    "archivo": "19-admin-finalizar.png",
+    "descripcion": "PRT-35 Finalizar partida indicando el motivo"
+  },
+  {
+    "archivo": "19b-admin-registro.png",
+    "descripcion": "PRT-36 Registro de acciones auditadas"
+  },
+  {
+    "archivo": "16b-partida-finalizada-admin.png",
+    "descripcion": "PRT-21 Aviso al docente: partida finalizada por el administrador"
+  },
+  {
+    "archivo": "30-movil-inicio-sesion.png",
+    "descripcion": "Inicio de sesión en celular (360–390 px)"
+  },
+  {
+    "archivo": "31-movil-mis-cuestionarios.png",
+    "descripcion": "Panel del docente en celular"
+  },
+  {
+    "archivo": "32-movil-historial.png",
+    "descripcion": "Historial en celular (tabla adaptada a tarjetas)"
+  }
+]

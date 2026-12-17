@@ -1,0 +1,84 @@
+{
+  "fecha": "2026-12-17T06:31:17.482Z",
+  "base": "http://192.168.1.120:8080",
+  "partidas": 1,
+  "jugadoresPorPartida": 30,
+  "duracionSegundos": 52,
+  "p95GlobalMs": 174,
+  "erroresTotales": 0,
+  "cumpleRNF01": true,
+  "cumpleCapacidad": true,
+  "resultados": [
+    {
+      "gameId": "5ec01369-496d-4b18-bfdc-d554f11f4f03",
+      "pin": "324834",
+      "jugadores": 30,
+      "salaLlenaAlJugador31": true,
+      "respuestas": 360,
+      "errores": 0,
+      "participacion": 100,
+      "latenciaMs": {
+        "muestras": 360,
+        "p50": 82,
+        "p95": 174,
+        "max": 207
+      },
+      "podio": [
+        "1. Bot1_05 (6657)",
+        "2. Bot1_23 (6586)",
+        "3. Bot1_20 (6501)"
+      ],
+      "reporte": [
+        {
+          "pregunta": 1,
+          "acierto": 33.33
+        },
+        {
+          "pregunta": 2,
+          "acierto": 30
+        },
+        {
+          "pregunta": 3,
+          "acierto": 30
+        },
+        {
+          "pregunta": 4,
+          "acierto": 40
+        },
+        {
+          "pregunta": 5,
+          "acierto": 13.33
+        },
+        {
+          "pregunta": 6,
+          "acierto": 23.33
+        },
+        {
+          "pregunta": 7,
+          "acierto": 23.33
+        },
+        {
+          "pregunta": 8,
+          "acierto": 16.67
+        },
+        {
+          "pregunta": 9,
+          "acierto": 13.33
+        },
+        {
+          "pregunta": 10,
+          "acierto": 23.33
+        },
+        {
+          "pregunta": 11,
+          "acierto": 76.67
+        },
+        {
+          "pregunta": 12,
+          "acierto": 100
+        }
+      ],
+      "estudianteVePodio": true
+    }
+  ]
+}

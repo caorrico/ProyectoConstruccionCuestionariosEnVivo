@@ -1,0 +1,192 @@
+En C:\Users\camil\Documents\Codex\2026-11-21\new-chat-2\proyecto\scripts\pruebas.ps1: 13 Carácter: 1
+ 
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+Ô£ö contrato v1: devuelve user_id, status y roles con el formato que consume B (1092.441643ms)
+Ô£ö RN-03 / RN-04: las cuentas no activas se informan tal cual para que B niegue la acci├│n (70.846805ms)
+Ô£ö contrato v1: 404 si la cuenta no existe o el identificador no es un UUID (32.102012ms)
+Ô£ö contrato v1: sin token de servicio v├ílido responde 401 y no consulta la base (89.458983ms)
+Ô£ö el guard falla cerrado si SERVICE_TOKEN falta o es demasiado corto (52.965171ms)
+Ô£ö RF-02: sin sesi├│n, con sesi├│n de docente o sin CSRF no se gestionan cuentas (3331.05564ms)
+Ô£ö RF-02: aprobar, suspender y reactivar auditan, notifican e invalidan sesiones al suspender (1294.258487ms)
+Ô£ö RN-03: no se resuelven cuentas sin verificar, transiciones inv├ílidas ni administradores (604.889802ms)
+Ô£ö RF-02: el panel lista cuentas docentes verificadas por estado, solo para administradores (818.958995ms)
+Ô£ö opci├│n ├║nica marcada con ┬½*┬╗ y t├¡tulo tomado del pre├ímbulo (52.657092ms)
+Ô£ö ┬½Respuesta: B┬╗, ┬½*┬╗ antes de la letra, enunciado en varias l├¡neas y tiempo (12.150104ms)
+Ô£ö varias correctas ÔåÆ MULTIPLE_CHOICE; ┬½Respuesta: A y C┬╗ equivale a marcarlas (1.741907ms)
+Ô£ö verdadero/falso con opciones o con ┬½Respuesta:┬╗, y respuesta corta (4.226371ms)
+Ô£ö negrita (DOCX) marca la correcta; todas en negrita es un error (1.58865ms)
+Ô£ö errores por pregunta: sin respuesta, respuesta en conflicto, letra inexistente, l├¡nea suelta (8.704573ms)
+Ô£ö l├¡mites de 1 a 50 preguntas (RN-06) (2.105352ms)
+Ô£ö es determinista: la misma entrada da el mismo resultado (1.077751ms)
+Ô£ö RN-04: el quinto fallo bloquea 15 minutos, incluso con la contrase├▒a correcta (5192.080484ms)
+Ô£ö RN-04: tras un bloqueo vencido se cuentan otros cinco intentos (2725.331635ms)
+Ô£ö RN-04: un inicio correcto reinicia el contador; solo cuentan los fallos seguidos (1256.891051ms)
+Ô£ö RN-04: el bloqueo es independiente del estado de la cuenta (794.747079ms)
+Ô£ö RN-04: un correo sin cuenta nunca se bloquea (768.00454ms)
+Ô£ö contrato v1: el cuestionario de referencia se publica y aparece en el cat├ílogo con la forma exacta (1035.723451ms)
+Ô£ö contrato v1: el snapshot del publicado pasa la validaci├│n de B y conserva las cinco preguntas (20.855008ms)
+Ô£ö contrato v1: 401 con credencial inv├ílida y 404 para otro docente o tras archivar (110.871009ms)
+Ô£ö contrato v1 (activa): el acceso interno responde exactamente lo esperado por B (2599.875438ms)
+Ô£ö contrato v1 (activa): login y autorizaci├│n en B coinciden con el fixture (992.236989ms)
+Ô£ö contrato v1 (suspendida): el acceso interno responde exactamente lo esperado por B (33.968056ms)
+Ô£ö contrato v1 (suspendida): login y autorizaci├│n en B coinciden con el fixture (1058.797428ms)
+Ô£ö contrato v1 (pendiente): el acceso interno responde exactamente lo esperado por B (21.743229ms)
+Ô£ö contrato v1 (pendiente): login y autorizaci├│n en B coinciden con el fixture (933.372088ms)
+Ô£ö contrato v1: el JWT de la cuenta activa trae los claims que B verifica (519.376714ms)
+Ô£ö contrato v1: B no autoriza con rol ajeno, credencial de servicio err├│nea ni cuenta inexistente (402.669085ms)
+Ô£ö contrato v1: una suspensi├│n posterior al login se refleja de inmediato en B (270.058729ms)
+Ô£ö smtp:// exige STARTTLS y usa el puerto 587 por defecto (14.127046ms)
+Ô£ö smtps:// usa TLS impl├¡cito y decodifica las credenciales (3.904965ms)
+Ô£ö rechaza protocolos distintos de smtp y smtps (2.341072ms)
+Ô£ö el texto claro solo se acepta hacia Mailpit o un host local (1.299694ms)
+Ô£ö sin SMTP_URL los mensajes se descartan sin error (1.06231ms)
+Ô£ö SMTP_SIN_TLS hacia un host externo impide arrancar (1.276309ms)
+Ô£ö RF-04: solo un docente con cuenta ACTIVA y CSRF gestiona cuestionarios; si M1 no responde, 503 (942.253794ms)
+Ô£ö RF-04: crear, ver, listar y eliminar borradores propios; los ajenos responden 404 (389.001381ms)
+Ô£ö RF-04: t├¡tulo obligatorio, estado v├ílido e identificadores UUID (124.338814ms)
+Ô£ö RF-04/RF-06: PUT guarda borradores incompletos, devuelve errores por pregunta y rechaza lo que no cabe (217.078522ms)
+Ô£ö contrato v1: el cat├ílogo de publicados es {items:[{quiz_id, title}]} solo del docente, tambi├®n con Bearer (132.85827ms)
+Ô£ö RF-04/RF-06: publicar crea una versi├│n con el formato del snapshot solo si no hay errores; luego archivar y copiar (366.932232ms)
+Ô£ö RF-05: un TXT v├ílido devuelve la vista previa y no deja temporales (979.63188ms)
+Ô£ö RN-06: archivos rechazados responden con c├│digo y mensaje concretos y tambi├®n se limpian (803.219544ms)
+Ô£ö RF-05: formularios mal armados responden 400 en espa├▒ol sin dejar temporales (172.721388ms)
+Ô£ö RF-04: sin sesi├│n o sin CSRF no se acepta ni se escribe el archivo (51.878821ms)
+Ô£ö importa un DOCX y toma la opci├│n en negrita como correcta (46.132544ms)
+Ô£ö la negrita parcial o anulada no marca la opci├│n (1.43325ms)
+Ô£ö decodifica entidades y une las piezas de un p├írrafo (0.992901ms)
+Ô£ö rechaza ZIP sin documento de Word, truncado o con DTD (13.85869ms)
+Ô£ö limita la descompresi├│n ante una bomba ZIP (369.105164ms)
+Ô£ö importa un PDF con texto en varias p├íginas, con tildes y ├▒ (1237.696692ms)
+Ô£ö rechaza un PDF escaneado, sin texto seleccionable (50.066966ms)
+Ô£ö rechaza PDF da├▒ados con un mensaje concreto (20.436147ms)
+Ô£ö limita la cantidad de p├íginas (116.825869ms)
+Ô£ö ignora las acciones JavaScript del documento (19.402013ms)
+Ô£ö une fragmentos por l├¡nea y separa los que est├ín a distinta altura (0.97711ms)
+Ô£ö el corpus tiene 100 preguntas de los cuatro tipos importables (48.303588ms)
+Ô£ö precisi├│n de importaci├│n TXT sobre 100 preguntas ÔëÑ 95 % (52.93998ms)
+Ôä╣ TXT: 100/100 correctas (100 %)
+Ô£ö precisi├│n de importaci├│n DOCX sobre 100 preguntas ÔëÑ 95 % (75.408921ms)
+Ôä╣ DOCX: 100/100 correctas (100 %)
+Ô£ö precisi├│n de importaci├│n PDF sobre 100 preguntas ÔëÑ 95 % (2074.594546ms)
+Ôä╣ PDF: 100/100 correctas (100 %)
+Ô£ö detecta el tipo real por la firma del contenido (15.92773ms)
+Ô£ö rechaza un tipo falso: extensi├│n .txt con contenido PDF y al rev├®s (13.578421ms)
+Ô£ö rechaza extensiones no admitidas y archivos de m├ís de 5 MB (108.854513ms)
+Ô£ö rechaza binarios disfrazados de texto (0.957882ms)
+Ô£ö decodifica UTF-8 con BOM, UTF-16 y Windows-1252 conservando tildes y ├▒ (7.2149ms)
+Ô£ö importa un TXT completo con el analizador determinista (20.921485ms)
+Ô£ö pendingFiles ordena por n├║mero e ignora nombres que no cumplen el patr├│n (23.142004ms)
+Ô£ö pendingFiles excluye las migraciones ya aplicadas (6.801395ms)
+Ô£ö aplica cada archivo en su propia transacci├│n y lo registra (15.925646ms)
+Ô£ö si un archivo falla revierte, informa el archivo y no sigue con los dem├ís (8.035379ms)
+Ô£ö todas las migraciones del repositorio siguen el patr├│n NNN_nombre.sql (2.769858ms)
+Ô£ö RF-03: la recuperaci├│n env├¡a un enlace de 1 h y solo se guarda su hash (1947.993283ms)
+Ô£ö RF-03: restablecer cambia la contrase├▒a, incrementa version_sesion y el enlace es de un solo uso (2968.317439ms)
+Ô£ö RF-03: el enlace vence a la hora y un enlace nuevo invalida el anterior (931.926727ms)
+Ô£ö la solicitud no revela si la cuenta existe y la nueva contrase├▒a cumple RN-02 (93.656165ms)
+Ô£ö RN-01: solo se aceptan correos institucionales (586.780202ms)
+Ô£ö RF-01: registra al docente SIN_VERIFICAR con rol DOCENTE y hash argon2id (1787.509617ms)
+Ô£ö rechaza un correo ya registrado con 409 y revierte (601.934127ms)
+Ô£ö RN-01: correo fuera del dominio devuelve el error por campo (50.603633ms)
+Ô£ö RN-02: explica qu├® le falta a la contrase├▒a (99.259402ms)
+Ô£ö exige nombres y apellidos y rechaza campos no permitidos (51.034733ms)
+´╣ú M1: estados, verificaci├│n y dominio docente (RN-01, RN-03) (6.45865ms) # requiere DATABASE_URL (PostgreSQL de equipos/a/compose.yml)
+´╣ú M2: l├¡mites de preguntas y versiones publicadas inmutables (RN-05) (1.020026ms) # requiere DATABASE_URL (PostgreSQL de equipos/a/compose.yml)
+Ô£ö la semilla solo se activa con SEED_DEMO=true (14.347306ms)
+Ô£ö exige contrase├▒as presentes y conformes a RN-02 (3.419054ms)
+Ô£ö crea administrador y docente activos con sus roles (6.870732ms)
+Ô£ö es idempotente: una segunda ejecuci├│n no crea nada (1.789943ms)
+Ô£ö revierte la transacci├│n si falla una inserci├│n (3.403783ms)
+Ô£ö las contrase├▒as se guardan con argon2id (1120.294578ms)
+Ô£ö RF-03: el docente activo recibe un JWT RS256 en cookie HttpOnly verificable con el JWKS (2686.739192ms)
+Ô£ö RF-03: el administrador entra; credenciales incorrectas dan el mismo 401 exista o no la cuenta (1601.385376ms)
+Ô£ö RF-03: cuentas no activas reciben 403 con el motivo y sin cookie (628.625613ms)
+Ô£ö logout borra las cookies de sesi├│n (10.272582ms)
+Ô£ö contrato v1: el snapshot exige la credencial de servicio y no consulta la base sin ella (1027.762307ms)
+Ô£ö contrato v1: snapshot de la ├║ltima versi├│n publicada, solo con los campos del contrato (89.324227ms)
+Ô£ö contrato v1: 404 si no est├í publicado, es de otro docente o los identificadores no son v├ílidos (252.675782ms)
+Ô£ö SINGLE_CHOICE: 2 a 4 opciones y una correcta de la lista (25.740399ms)
+Ô£ö TRUE_FALSE: data vac├¡o y valor booleano (4.989999ms)
+Ô£ö MULTIPLE_CHOICE: 3 a 6 opciones y al menos dos correctas sin duplicados (4.15331ms)
+Ô£ö MATCHING: columnas de 2 a 6, pares 1:1 que cubren todo (2.240593ms)
+Ô£ö SHORT_ANSWER: respuestas aceptadas no vac├¡as ni equivalentes (1.943179ms)
+Ô£ö normalizarRespuesta quita tildes voc├ílicas, espacios y may├║sculas, pero conserva la ├▒ (3.13428ms)
+Ô£ö campos comunes: tipo, enunciado y tiempo de 5 a 120 s (1.146874ms)
+Ô£ö validarCuestionario exige t├¡tulo y de 1 a 50 preguntas, y reporta errores por orden (3.539545ms)
+Ô£ö RF-01: el registro env├¡a un enlace de 24 h y solo se guarda su hash SHA-256 (1782.174908ms)
+Ô£ö RF-01: verificar deja la cuenta PENDIENTE y el enlace es de un solo uso (557.677162ms)
+Ô£ö el reenv├¡o invalida el enlace anterior y no revela si la cuenta existe (524.780421ms)
+Ô£ö RF-01: el enlace vence a las 24 horas y se rechazan formatos inv├ílidos (340.573884ms)
+Ôä╣ tests 113
+Ôä╣ suites 0
+Ôä╣ pass 111
+Ôä╣ fail 0
+Ôä╣ cancelled 0
+Ôä╣ skipped 2
+Ôä╣ todo 0
+Ôä╣ duration_ms 15543.324831
+Ôä╣ start of coverage report
+Ôä╣ -----------------------------------------------------------------------------------------
+Ôä╣ file                             | line % | branch % | funcs % | uncovered lines
+Ôä╣ -----------------------------------------------------------------------------------------
+Ôä╣ dist                             |        |          |         | 
+Ôä╣  app.js                          |  95.29 |    73.68 |   88.89 | 5 35-37
+Ôä╣  correo.js                       |  93.94 |    76.00 |   87.50 | 5 45-47
+Ôä╣  cuentas                         |        |          |         | 
+Ôä╣   acceso-interno.js              |  98.81 |    84.85 |  100.00 | 5
+Ôä╣   administracion.js              |  99.33 |    93.02 |   93.75 | 5
+Ôä╣   autenticacion.js               |  98.51 |    86.67 |  100.00 | 5
+Ôä╣   cuentas.module.js              |  95.38 |    92.31 |   85.00 | 5 73-79
+Ôä╣   cuentas.service.js             |  97.74 |    76.92 |   75.00 | 5 51-52
+Ôä╣   jwt.js                         |  92.94 |    66.67 |  100.00 | 70-73 75-76
+Ôä╣   registro.dto.js                |  99.16 |    74.07 |  100.00 | 5
+Ôä╣   reglas.js                      | 100.00 |   100.00 |  100.00 | 
+Ôä╣   sesion.service.js              |  87.60 |    87.50 |   83.33 | 5 96-109
+Ôä╣   tokens.js                      | 100.00 |   100.00 |  100.00 | 
+Ôä╣  cuestionarios                   |        |          |         | 
+Ôä╣   cuestionarios.module.js        |  99.68 |    93.98 |  100.00 | 5
+Ôä╣   identidad.js                   |  97.30 |    83.33 |   94.12 | 5 54-55
+Ôä╣   snapshot.js                    |  98.65 |    84.00 |  100.00 | 5
+Ôä╣   validacion.js                  | 100.00 |    93.41 |  100.00 | 
+Ôä╣  database.js                     |  96.30 |    42.86 |  100.00 | 5
+Ôä╣  importacion                     |        |          |         | 
+Ôä╣   analizador.js                  |  97.66 |    96.05 |   86.36 | 85-87
+Ôä╣   archivo.js                     | 100.00 |    97.06 |  100.00 | 
+Ôä╣   carga.js                       |  99.13 |    80.95 |   90.00 | 5
+Ôä╣   docx.js                        |  98.33 |    83.61 |  100.00 | 68-69
+Ôä╣   pdf.js                         |  93.98 |    85.37 |   81.25 | 10-11 16 21-23 114-115
+Ôä╣  migrate.js                      |  58.33 |    92.31 |   75.00 | 42-66 68-72
+Ôä╣  reloj.js                        |  95.83 |    50.00 |  100.00 | 5
+Ôä╣  seed.js                         | 100.00 |    95.45 |  100.00 | 
+Ôä╣ test                             |        |          |         | 
+Ôä╣  acceso-interno.test.js          | 100.00 |    90.48 |   84.62 | 
+Ôä╣  administracion.test.js          | 100.00 |    97.62 |   95.65 | 
+Ôä╣  analizador.test.js              | 100.00 |   100.00 |  100.00 | 
+Ôä╣  bloqueo.test.js                 | 100.00 |    96.30 |   87.50 | 
+Ôä╣  contrato-cuestionarios.test.js  | 100.00 |    78.89 |   89.74 | 
+Ôä╣  contrato-identidad.test.js      | 100.00 |    82.61 |   90.00 | 
+Ôä╣  correo.test.js                  | 100.00 |   100.00 |  100.00 | 
+Ôä╣  cuestionarios.test.js           | 100.00 |    96.20 |   93.33 | 
+Ôä╣  fixtures                        |        |          |         | 
+Ôä╣   documentos.js                  | 100.00 |   100.00 |  100.00 | 
+Ôä╣  importacion-carga.test.js       | 100.00 |   100.00 |   76.92 | 
+Ôä╣  importacion-docx.test.js        | 100.00 |   100.00 |  100.00 | 
+Ôä╣  importacion-pdf.test.js         | 100.00 |   100.00 |  100.00 | 
+Ôä╣  importacion-precision.test.js   | 100.00 |    98.63 |   95.45 | 
+Ôä╣  importacion-txt.test.js         | 100.00 |   100.00 |  100.00 | 
+Ôä╣  migrate.test.js                 | 100.00 |   100.00 |  100.00 | 
+Ôä╣  recuperacion.test.js            | 100.00 |   100.00 |   95.45 | 
+Ôä╣  registro.test.js                | 100.00 |   100.00 |   93.33 | 
+Ôä╣  schema.test.js                  |  21.11 |    50.00 |    0.00 | 13-33 35-43 46-61 65-89
+Ôä╣  seed.test.js                    | 100.00 |   100.00 |   94.12 | 
+Ôä╣  sesion.test.js                  | 100.00 |   100.00 |   85.71 | 
+Ôä╣  snapshot.test.js                | 100.00 |    96.00 |   81.25 | 
+Ôä╣  validacion.test.js              | 100.00 |   100.00 |  100.00 | 
+Ôä╣  verificacion.test.js            | 100.00 |   100.00 |  100.00 | 
+Ôä╣ -----------------------------------------------------------------------------------------
+Ôä╣ all files                        |  96.42 |    90.43 |   92.63 | 
+Ôä╣ -----------------------------------------------------------------------------------------
+Ôä╣ end of coverage report
