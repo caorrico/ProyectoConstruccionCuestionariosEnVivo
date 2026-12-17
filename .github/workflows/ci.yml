@@ -1,0 +1,66 @@
+name: CI
+on:
+  push:
+    branches: [main, 'feature/**', 'equipo-**']
+  pull_request:
+jobs:
+  equipo-a-api:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: equipos/a/api } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: equipos/a/api/package-lock.json }
+      - run: npm ci
+      - run: npm run check
+  equipo-a-web:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: equipos/a/web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: equipos/a/web/package-lock.json }
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm test
+  equipo-b:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: m3 }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+    defaults: { run: { working-directory: equipos/b } }
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/m3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: equipos/b/package-lock.json }
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Pruebas de integración (PostgreSQL)
+        run: |
+          psql "$TEST_DATABASE_URL" -c 'CREATE DATABASE m4'
+          SERVICE_NAME=m3 DATABASE_URL=$TEST_DATABASE_URL node dist/migrate.js
+          SERVICE_NAME=m4 DATABASE_URL=postgres://postgres:postgres@localhost:5432/m4 node dist/migrate.js
+          TEST_M3_URL=$TEST_DATABASE_URL TEST_M4_URL=postgres://postgres:postgres@localhost:5432/m4 node --test --test-concurrency=1 test/*.integration.js
+  equipo-b-web:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: equipos/b/web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: equipos/b/web/package-lock.json }
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npm run lint
