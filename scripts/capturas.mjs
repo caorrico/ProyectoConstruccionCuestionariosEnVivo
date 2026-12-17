@@ -119,7 +119,7 @@ try {
   await d.getByRole('button', { name: /Desbloquear/ }).click(); await d.waitForTimeout(500);
   await d.getByRole('button', { name: /^Bryan/ }).click(); await d.getByRole('dialog').waitFor();
   await foto(d, '11-expulsar-jugador', 'RF-07 Confirmación para expulsar a un jugador');
-  await d.getByRole('button', { name: 'Expulsar' }).click(); await d.waitForTimeout(800);
+  await d.getByRole('button', { name: 'Expulsar', exact: true }).click(); await d.waitForTimeout(800);
   const ctxB = await movil(); const bryan = await ctxB.newPage();
   await bryan.goto(`${BASE}/jugar`);
   await bryan.evaluate(([g, t]) => localStorage.setItem('cv-partida-estudiante', JSON.stringify({ gameId: g, token: t, nickname: 'Bryan' })), [gameId, bots.at(-1).token]);
@@ -185,9 +185,9 @@ try {
   await foto(a, '17-admin-cuentas', 'PRT-32 Administración de cuentas docentes');
   await a.goto(`${BASE}/admin/partidas`); await a.getByText('Partidas activas', { exact: true }).first().waitFor(); await a.waitForTimeout(1500);
   await foto(a, '18-admin-monitoreo', 'PRT-34 Monitoreo de partidas activas (se actualiza cada 5 s)');
-  await a.getByRole('button', { name: 'Finalizar' }).first().click(); await a.getByLabel(/Motivo/).fill('Prueba de cierre administrativo en el aula');
+  await a.getByRole('button', { name: 'Finalizar', exact: true }).first().click(); await a.getByLabel(/Motivo/).fill('Prueba de cierre administrativo en el aula');
   await foto(a, '19-admin-finalizar', 'PRT-35 Finalizar partida indicando el motivo');
-  await a.getByRole('button', { name: 'Finalizar partida' }).click(); await a.waitForTimeout(1200);
+  await a.getByRole('button', { name: 'Finalizar partida', exact: true }).click(); await a.waitForTimeout(1200);
   await a.getByRole('tab', { name: 'Registro de acciones' }).click(); await a.waitForTimeout(1500);
   await foto(a, '19b-admin-registro', 'PRT-36 Registro de acciones auditadas');
   const prof = await escritorio.newPage(); await prof.goto(`${BASE}/partidas/sala?id=${activa.gameId}`); await prof.waitForTimeout(1500);
