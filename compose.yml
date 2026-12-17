@@ -1,7 +1,7 @@
 # Cuestionarios en Vivo · composición integrada para uso local y en la red del aula (LAN).
 # Arranque: ./iniciar.ps1 (Windows) o ./iniciar.sh (Linux/macOS); generan .env con claves aleatorias.
 # Microservicios: M1 Cuentas, M2 Cuestionarios (equipo A) · M3 Partidas, M4 Puntaje, M5 Administración (equipo B).
-name: cuestionarios
+name: cuestionarios-en-vivo
 x-node: &node
   restart: unless-stopped
   healthcheck:
