@@ -50,5 +50,16 @@ services:
       ALLOW_DEV_SIMULATOR: "true"
       SERVICE_TOKEN: ${SERVICE_TOKEN:?Defina SERVICE_TOKEN}
     ports: ["127.0.0.1:3201:3000"]
+  web:
+    build:
+      context: ./equipos/b/web
+      args:
+        VITE_CUENTAS_URL: ${B_CUENTAS_URL:-/cuentas/ingresar}
+    environment:
+      M3_URL: http://m3:3000
+      A_WEB_API_URL: ${B_QUIZZES_API_URL:-http://simulator-a:3000}
+    ports: ["${B_WEB_HOST:-127.0.0.1}:${B_WEB_PORT:-3200}:3200"]
+    depends_on:
+      m3: {condition: service_started}
 volumes:
   b-postgres:
