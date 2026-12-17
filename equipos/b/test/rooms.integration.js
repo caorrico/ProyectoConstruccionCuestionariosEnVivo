@@ -22,6 +22,7 @@ test('salas serializan ingreso concurrente y evitan apodos repetidos',async()=>{
   const duplicate=await Promise.allSettled([joinRoom(pool,second.pin,'Alumna'),joinRoom(pool,second.pin,'alumna')]);
   assert.equal(duplicate.filter(x=>x.status==='fulfilled').length,1);
   await pool.query('UPDATE games SET locked=true WHERE id=$1',[second.gameId]);
-  await assert.rejects(joinRoom(pool,second.pin,'Nueva'),/no está disponible/);
+  await assert.rejects(joinRoom(pool,second.pin,'Nueva'),/cerrada/);
+  await assert.rejects(joinRoom(pool,'000000','Nadie'),/PIN no válido/);
  } finally { for(const id of ids) await pool.query('DELETE FROM games WHERE id=$1',[id]); await pool.end(); }
 });

@@ -1,9 +1,9 @@
 import { randomBytes } from 'node:crypto';
-import { Body, Controller, Get, Header, HttpCode, Module, Post, Res } from '@nestjs/common';
-import type { CookieOptions, Response } from 'express';
+import { Body, Controller, Get, Header, HttpCode, Module, Post, Req, Res } from '@nestjs/common';
+import type { CookieOptions, Request, Response } from 'express';
 import { AccesoInternoController, ServicioGuard } from './acceso-interno';
 import { AdministracionController, AdministracionService } from './administracion';
-import { AdministradorGuard, COOKIE_ACCESO, COOKIE_CSRF } from './autenticacion';
+import { AdministradorGuard, COOKIE_ACCESO, COOKIE_CSRF, leerCookies } from './autenticacion';
 import { CuentasService } from './cuentas.service';
 import { FIRMADOR, firmadorDesdeEntorno } from './jwt';
 import { LoginDto, ReenvioDto, RegistroDto, RestablecerDto, VerificacionDto } from './registro.dto';
@@ -75,6 +75,18 @@ export class CuentasController {
   logout(@Res({ passthrough: true }) res: Response) {
     res.clearCookie(COOKIE_ACCESO, opciones(true));
     res.clearCookie(COOKIE_CSRF, opciones(false));
+  }
+
+  // Perfil de la sesión vigente: nombre, correo y roles para la navegación de la interfaz.
+  @Get('me')
+  @Header('Cache-Control', 'no-store')
+  async perfil(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    const cookies = leerCookies(req.headers.cookie);
+    const { perfil, token, expires_in } = await this.sesion.perfil(cookies[COOKIE_ACCESO]);
+    const maxAge = expires_in * 1000;
+    res.cookie(COOKIE_ACCESO, token, { ...opciones(true), maxAge });
+    res.cookie(COOKIE_CSRF, cookies[COOKIE_CSRF] && /^[A-Za-z0-9_-]{43}$/.test(cookies[COOKIE_CSRF]) ? cookies[COOKIE_CSRF] : randomBytes(32).toString('base64url'), { ...opciones(false), maxAge });
+    return perfil;
   }
 
   // Contrato v1: llaves públicas para que M2 y el equipo B verifiquen la firma RS256.

@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import { Pool } from 'pg';
+import { Pool, PoolClient } from 'pg';
 import { Principal } from './identity';
 import { publicQuestion, validateSnapshot } from './snapshot';
 import { RoomError } from './rooms';
+import { audit, notifyGame } from './events';
 
 /** Opens exactly the next round. All timestamps come from PostgreSQL. */
 export async function openNextRound(pool: Pool, principal: Principal, gameId: string) {
@@ -23,8 +24,9 @@ export async function openNextRound(pool: Pool, principal: Principal, gameId: st
   const question = snapshot.questions[previous.rows[0].n];
   if (!question) throw new RoomError('No quedan preguntas');
   const roundId = randomUUID();
-  const result = await client.query("INSERT INTO rounds(id,game_id,question_id,question_order,opens_at,closes_at) SELECT $1,$2,$3,$4,t,t+($5 * interval '1 second') FROM (SELECT clock_timestamp() AS t) c RETURNING opens_at,closes_at", [roundId,gameId,question.id,question.order,question.time_limit_seconds]);
+  const result = await client.query("INSERT INTO rounds(id,game_id,question_id,question_order,opens_at,closes_at,scheduled_close_at) SELECT $1,$2,$3,$4,t,t+($5 * interval '1 second'),t+($5 * interval '1 second') FROM (SELECT clock_timestamp() AS t) c RETURNING opens_at,closes_at", [roundId,gameId,question.id,question.order,question.time_limit_seconds]);
   await client.query("UPDATE games SET state='QUESTION_OPEN', locked=true WHERE id=$1", [gameId]);
+  await notifyGame(client, gameId);
   await client.query('COMMIT');
   return { roundId, opensAt:result.rows[0].opens_at, closesAt:result.rows[0].closes_at, question:publicQuestion(question) };
  } catch (error) { await client.query('ROLLBACK'); throw error; }
@@ -66,6 +68,36 @@ export async function finishGame(pool:Pool,principal:Principal,gameId:string):Pr
   const rounds=await client.query('SELECT count(*)::int AS total,count(*) FILTER (WHERE scoring_delivered_at IS NOT NULL)::int AS delivered FROM rounds WHERE game_id=$1',[gameId]);
   if(rounds.rows[0].total!==snapshot.questions.length || rounds.rows[0].delivered!==snapshot.questions.length) throw new RoomError('Esperando resultados de todas las preguntas');
   await client.query("UPDATE games SET state='FINISHED',pin=NULL,ended_at=clock_timestamp() WHERE id=$1",[gameId]);
+  await audit(client,gameId,principal.userId,'DOCENTE','FINISH');
+  await notifyGame(client,gameId);
   await client.query('COMMIT');
  } catch(error){await client.query('ROLLBACK');throw error;} finally {client.release();}
+}
+
+/**
+ * Ends the open question before its deadline (teacher action or every player answered).
+ * Only closes_at moves: scheduled_close_at keeps the configured time so RN-08 scores are unchanged.
+ */
+export async function closeOpenRound(db: Pool | PoolClient, gameId: string, ownerId: string | null): Promise<boolean> {
+ const result = await db.query(`UPDATE rounds r SET closes_at=clock_timestamp()
+  FROM games g WHERE g.id=r.game_id AND g.id=$1 AND ($2::uuid IS NULL OR g.owner_id=$2::uuid) AND g.state='QUESTION_OPEN'
+  AND r.question_order=(SELECT max(question_order) FROM rounds WHERE game_id=$1) AND r.closes_at>clock_timestamp() RETURNING r.id`, [gameId, ownerId]);
+ if (!result.rowCount) return false;
+ await db.query("UPDATE games SET state='ROUND_RANKING' WHERE id=$1 AND state='QUESTION_OPEN'", [gameId]);
+ await notifyGame(db, gameId);
+ return true;
+}
+
+export async function closeRoundNow(pool: Pool, principal: Principal, gameId: string): Promise<void> {
+ if (!principal.roles.includes('DOCENTE')) throw new RoomError('No autorizado');
+ const client = await pool.connect();
+ try {
+  await client.query('BEGIN');
+  const game = await client.query('SELECT owner_id,state FROM games WHERE id=$1 FOR UPDATE', [gameId]);
+  if (!game.rowCount || game.rows[0].owner_id !== principal.userId) throw new RoomError('Partida no disponible');
+  if (game.rows[0].state === 'QUESTION_OPEN') {
+   if (await closeOpenRound(client, gameId, principal.userId)) await audit(client, gameId, principal.userId, 'DOCENTE', 'CLOSE_ROUND');
+  }
+  await client.query('COMMIT');
+ } catch (error) { await client.query('ROLLBACK'); throw error; } finally { client.release(); }
 }

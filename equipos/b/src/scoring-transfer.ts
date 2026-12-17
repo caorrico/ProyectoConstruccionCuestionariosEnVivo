@@ -14,7 +14,7 @@ export async function nextScoringBatch(pool:Pool) {
  try {
  await client.query('BEGIN');
  const result=await client.query(`SELECT g.id AS game_id,g.quiz_id,g.owner_id,g.snapshot,
-   r.id AS round_id,r.question_id,r.question_order,r.opens_at,r.closes_at
+   r.id AS round_id,r.question_id,r.question_order,r.opens_at,COALESCE(r.scheduled_close_at,r.closes_at) AS closes_at
    FROM rounds r JOIN games g ON g.id=r.game_id
    WHERE r.closes_at<=clock_timestamp() AND r.scoring_delivered_at IS NULL
    ORDER BY r.closes_at,r.id LIMIT 1 FOR UPDATE OF g`);
@@ -31,6 +31,7 @@ export async function nextScoringBatch(pool:Pool) {
  } catch(error) { await client.query('ROLLBACK'); throw error; } finally {client.release();}
 }
 export async function acknowledgeScoring(pool:Pool,roundId:string):Promise<boolean> {
- const result=await pool.query('UPDATE rounds SET scoring_delivered_at=COALESCE(scoring_delivered_at,clock_timestamp()) WHERE id=$1 AND closes_at<=clock_timestamp() RETURNING id',[roundId]);
+ const result=await pool.query(`WITH acked AS (UPDATE rounds SET scoring_delivered_at=COALESCE(scoring_delivered_at,clock_timestamp()) WHERE id=$1 AND closes_at<=clock_timestamp() RETURNING game_id)
+  SELECT game_id, pg_notify('game_events', game_id::text || ':all') FROM acked`,[roundId]);
  return !!result.rowCount;
 }

@@ -8,7 +8,7 @@ test('apertura concurrente usa reloj de servidor y protege propiedad y solución
  let game;
  try {
   game=await createRoom(pool,{userId:owner,roles:['DOCENTE']},quiz,fixture);
-  const participant=await joinRoom(pool,game.pin,'Alumna');
+  const participant=await joinRoom(pool,game.pin,'Alumna'); await joinRoom(pool,game.pin,'Segundo'); // sin todas las respuestas la ronda sigue abierta
   await assert.rejects(openNextRound(pool,{userId:'22222222-2222-4222-8222-222222222222',roles:['DOCENTE']},game.gameId));
   const attempts=await Promise.allSettled([openNextRound(pool,{userId:owner,roles:['DOCENTE']},game.gameId),openNextRound(pool,{userId:owner,roles:['DOCENTE']},game.gameId)]);
   const successful=attempts.filter(x=>x.status==='fulfilled'); assert.equal(successful.length,1); assert.equal(attempts.filter(x=>x.status==='rejected').length,1);

@@ -1,6 +1,7 @@
 import { Pool } from 'pg';
 import { scoreAnswer } from './grading';
 import { Question } from './snapshot';
+import { purgeResults } from './scoring-results';
 
 type Participant={id:string;nickname:string;answer:unknown;receivedAt:string|null};
 export type ScoringBatch={gameId:string;roundId:string;question:Question;opensAt:string;closesAt:string;participants:Participant[]};
@@ -33,8 +34,14 @@ export async function processScoringOnce(pool:Pool,baseUrl:string,secret:string)
  return true;
 }
 export function startScoringWorker(pool:Pool,baseUrl:string,secret:string):()=>void {
- let stopped=false;let timer:NodeJS.Timeout|undefined;
- const tick=async()=>{try {await processScoringOnce(pool,baseUrl,secret);} catch {console.error('No se pudo actualizar el puntaje; se reintentará');} if(!stopped) timer=setTimeout(()=>{void tick();},1000);};
+ let stopped=false;let timer:NodeJS.Timeout|undefined;let ticks=0;
+ // Drain every pending round before sleeping; the short delay keeps results visible in about half a second.
+ const tick=async()=>{
+  let delay=400;
+  try { for(let i=0;i<20 && await processScoringOnce(pool,baseUrl,secret);i++) delay=50; } catch {console.error('No se pudo actualizar el puntaje; se reintentará');delay=1000;}
+  if(ticks++ % 3000===0) { try { await purgeResults(pool); } catch { console.error('No se pudo depurar resultados antiguos'); } }
+  if(!stopped) timer=setTimeout(()=>{void tick();},delay);
+ };
  void tick();
  return ()=>{stopped=true;if(timer)clearTimeout(timer);};
 }
