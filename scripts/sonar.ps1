@@ -25,7 +25,8 @@ $token = (Invoke-RestMethod -Method Post "$url/api/user_tokens/generate" -Header
 # Reporte de ESLint para importarlo en SonarQube (si existe node_modules en la raíz).
 if (Test-Path node_modules) { npx eslint . -f json -o evidencias/eslint.json; npx eslint . | Tee-Object evidencias/eslint.txt }
 
-docker run --rm --network host -e SONAR_HOST_URL="http://host.docker.internal:$Puerto" -e SONAR_TOKEN=$token -v "${PWD}:/usr/src" sonarsource/sonar-scanner-cli -Dsonar.host.url="http://host.docker.internal:$Puerto"
+# El escáner lee SONAR_HOST_URL y SONAR_TOKEN; host.docker.internal llega al SonarQube publicado en este equipo.
+docker run --rm -e SONAR_HOST_URL="http://host.docker.internal:$Puerto" -e SONAR_TOKEN=$token -v "${PWD}:/usr/src" sonarsource/sonar-scanner-cli
 Start-Sleep 5
 for ($i = 0; $i -lt 60; $i++) {
   $tareas = Invoke-RestMethod "$url/api/ce/component?component=cuestionarios-en-vivo" -Headers $h

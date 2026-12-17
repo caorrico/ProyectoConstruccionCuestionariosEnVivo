@@ -2,7 +2,9 @@ import type { Page, Route } from '@playwright/test';
 
 // M1 y M2 simulados en memoria con page.route, con los formatos de la API: navegador real sin Docker.
 type Cuenta = { user_id: string; nombres: string; apellidos: string; correo: string; status: string; created_at: string };
-type Cuestionario = { quiz_id: string; title: string; status: string; updated_at: string; questions: Record<string, unknown>[] };
+// Datos simulados de prueba: el contenido de cada pregunta varía según el tipo.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Cuestionario = { quiz_id: string; title: string; status: string; updated_at: string; questions: Record<string, any>[] };
 
 export const ID_CUESTIONARIO = '7d0e8a52-3f4b-4c1e-9a6d-2b5c8e1f0a11';
 const ahora = '2026-12-01T15:00:00.000Z';
